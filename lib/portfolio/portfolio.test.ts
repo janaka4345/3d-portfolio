@@ -1,0 +1,290 @@
+import assert from "node:assert/strict"
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
+import { afterEach, describe, it } from "node:test"
+
+import {
+    compileCaseStudyMarkdown,
+    getAllCaseStudies,
+    getCaseStudyBySlug,
+    namespaceSvgIds,
+    validateProjectCatalog,
+    validateProjectFrontmatter,
+} from "./index.ts"
+
+const tempDirs: string[] = []
+
+function makeTempContentDir(): string {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "portfolio-content-test-"))
+    tempDirs.push(dir)
+    return dir
+}
+
+afterEach(() => {
+    while (tempDirs.length > 0) {
+        const dir = tempDirs.pop()
+        if (dir) {
+            fs.rmSync(dir, { recursive: true, force: true })
+        }
+    }
+})
+
+const VALID_OPEN_SOURCE_FM = {
+    slug: "medibridge-ai",
+    title: "MediBridge AI",
+    tagline: "Clinical-safe doctor discovery and catalog governance platform.",
+    summary:
+        "Full-stack healthcare navigation platform combining a deterministic dual-pass safety gate with LangGraph and PostGIS.",
+    domain: "Healthcare AI & Clinical Safety",
+    role: "Senior Full-Stack Engineer & System Architect",
+    teamContext: "Solo Engineer",
+    timeframe: "2026",
+    order: 1,
+    featured: true,
+    pillars: ["ai-systems", "backend-data"],
+    skills: ["LangGraph", "FastAPI", "PostgreSQL", "PostGIS", "React"],
+    highlights: [
+        { label: "Architecture", value: "8 import-linter contracts" },
+        { label: "Cloud Budget", value: "832 MB on t3.micro" },
+        { label: "Safety Gate", value: "Dual-pass non-LLM DSL" },
+    ],
+    visibility: "open-source",
+    liveUrl: "https://dev.medibridge-ai.orynlabs.site",
+    liveUrlLabel: "Live Dev Environment",
+    repoUrl: "https://github.com/janaka4345/medibridge-ai",
+}
+
+const VALID_ANONYMIZED_FM = {
+    slug: "healthcare-governance-compliance-platform",
+    title: "Healthcare Governance & AI Compliance Platform",
+    tagline: "Multi-tenant healthcare governance platform with guarded AI workflows.",
+    summary:
+        "Commercial team platform coordinating four applications with bounded RAG and PII masking.",
+    domain: "Healthcare AI & GRC",
+    role: "Full-Stack & AI Systems Engineer",
+    teamContext: "Cross-functional Agile product team",
+    timeframe: "Commercial Engagement",
+    order: 4,
+    featured: true,
+    pillars: ["ai-systems", "fullstack-frontend", "backend-data"],
+    skills: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL", "RAG"],
+    highlights: [
+        { label: "Topology", value: "4 Coordinated Apps" },
+        { label: "API Surface", value: "~167 Endpoints" },
+        { label: "AI Safety", value: "Bounded RAG + PII Masking" },
+    ],
+    visibility: "anonymized",
+}
+
+const VALID_BODY = `
+## Executive Summary
+
+Overview paragraph with **bold** text.
+
+| Dimension | Outcome |
+| --- | --- |
+| Safety | Deterministic gate |
+
+## Role & Team Context
+
+Owned architecture end to end.
+
+## Problem & Constraints
+
+Clinical safety cannot rely on prompt instructions alone.
+
+## Architecture & Key Decisions
+
+<figure data-diagram-title="System Topology">
+<svg viewBox="0 0 760 220" width="760" height="220" role="img" aria-label="System Topology">
+  <rect x="10" y="10" width="120" height="60" rx="8" fill="#1E293B" />
+</svg>
+<figcaption>Modular monolith with isolated worker.</figcaption>
+</figure>
+
+## Outcomes & Engineering Impact
+
+Delivered full stack within an 832 MB memory budget.
+`
+
+function toMarkdownFile(frontmatter: Record<string, unknown>, body = VALID_BODY): string {
+    const yamlLines: string[] = ["---"]
+    for (const [key, value] of Object.entries(frontmatter)) {
+        yamlLines.push(`${key}: ${JSON.stringify(value)}`)
+    }
+    yamlLines.push("---")
+    return `${yamlLines.join("\n")}\n${body}`
+}
+
+describe("validateProjectFrontmatter", () => {
+    it("accepts valid open-source frontmatter", () => {
+        const parsed = validateProjectFrontmatter(VALID_OPEN_SOURCE_FM, "medibridge-ai")
+        assert.equal(parsed.visibility, "open-source")
+        assert.equal(parsed.slug, "medibridge-ai")
+        assert.equal(parsed.liveUrlLabel, "Live Dev Environment")
+    })
+
+    it("accepts valid anonymized frontmatter and applies default NDA notice", () => {
+        const parsed = validateProjectFrontmatter(
+            VALID_ANONYMIZED_FM,
+            "healthcare-governance-compliance-platform"
+        )
+        assert.equal(parsed.visibility, "anonymized")
+        assert.match(parsed.ndaNotice, /commercial team environment/i)
+    })
+
+    it("rejects open-source entries missing liveUrl or repoUrl", () => {
+        const { liveUrl: _omit, ...withoutLive } = VALID_OPEN_SOURCE_FM
+        assert.throws(() => validateProjectFrontmatter(withoutLive, "medibridge-ai"))
+    })
+
+    it("rejects anonymized entries containing liveUrl, repoUrl, or coverImage", () => {
+        assert.throws(() =>
+            validateProjectFrontmatter(
+                { ...VALID_ANONYMIZED_FM, liveUrl: "https://example.com" },
+                "healthcare-governance-compliance-platform"
+            )
+        )
+        assert.throws(() =>
+            validateProjectFrontmatter(
+                { ...VALID_ANONYMIZED_FM, repoUrl: "https://github.com/janaka4345/private" },
+                "healthcare-governance-compliance-platform"
+            )
+        )
+        assert.throws(() =>
+            validateProjectFrontmatter(
+                {
+                    ...VALID_ANONYMIZED_FM,
+                    coverImage: { src: "/img.png", alt: "x", width: 800, height: 450 },
+                },
+                "healthcare-governance-compliance-platform"
+            )
+        )
+    })
+
+    it("rejects non-canonical skill tags, wrong highlight count, and slug mismatch", () => {
+        assert.throws(() =>
+            validateProjectFrontmatter(
+                { ...VALID_OPEN_SOURCE_FM, skills: ["Next.js 16"] },
+                "medibridge-ai"
+            )
+        )
+        assert.throws(() =>
+            validateProjectFrontmatter(
+                { ...VALID_OPEN_SOURCE_FM, highlights: VALID_OPEN_SOURCE_FM.highlights.slice(0, 2) },
+                "medibridge-ai"
+            )
+        )
+        assert.throws(() =>
+            validateProjectFrontmatter(VALID_OPEN_SOURCE_FM, "different-slug")
+        )
+        assert.throws(() =>
+            validateProjectFrontmatter(
+                { ...VALID_OPEN_SOURCE_FM, order: 1, featured: false },
+                "medibridge-ai"
+            )
+        )
+        assert.throws(() =>
+            validateProjectFrontmatter(
+                { ...VALID_OPEN_SOURCE_FM, order: 6, featured: true },
+                "medibridge-ai"
+            )
+        )
+    })
+})
+
+describe("compileCaseStudyMarkdown", () => {
+    it("compiles Markdown tables, heading slugs, TOC, and preserves inline SVGs", async () => {
+        const raw = toMarkdownFile(VALID_OPEN_SOURCE_FM)
+        const compiled = await compileCaseStudyMarkdown(raw, "medibridge-ai")
+
+        assert.equal(compiled.frontmatter.slug, "medibridge-ai")
+        assert.match(compiled.html, /<h2 id="executive-summary">Executive Summary<\/h2>/)
+        assert.match(compiled.html, /<table>/)
+        assert.match(compiled.html, /<svg[^>]+width="760"[^>]+height="220"/)
+        assert.deepEqual(
+            compiled.toc.map((t) => t.id),
+            [
+                "executive-summary",
+                "role--team-context",
+                "problem--constraints",
+                "architecture--key-decisions",
+                "outcomes--engineering-impact",
+            ]
+        )
+        assert.equal(compiled.diagrams.length, 1)
+        assert.equal(compiled.diagrams[0].title, "System Topology")
+        assert.equal(compiled.diagrams[0].width, 760)
+        assert.equal(compiled.diagrams[0].height, 220)
+
+        const namespaced = namespaceSvgIds(
+            '<svg><defs><marker id="a1"/></defs><line marker-end="url(#a1)"/></svg>',
+            "gallery"
+        )
+        assert.match(namespaced, /id="gallery-a1"/)
+        assert.match(namespaced, /url\(#gallery-a1\)/)
+    })
+
+    it("fails compilation when a mandatory 5-section H2 spine heading is missing", async () => {
+        const incompleteBody = `
+## Executive Summary
+
+Summary only.
+`
+        await assert.rejects(() =>
+            compileCaseStudyMarkdown(toMarkdownFile(VALID_OPEN_SOURCE_FM, incompleteBody), "medibridge-ai")
+        )
+    })
+})
+
+describe("catalog loading and uniqueness validation", () => {
+    it("loads, sorts by order, and computes prev/next navigation", async () => {
+        const dir = makeTempContentDir()
+        fs.writeFileSync(
+            path.join(dir, "healthcare-governance-compliance-platform.md"),
+            toMarkdownFile(VALID_ANONYMIZED_FM),
+            "utf8"
+        )
+        fs.writeFileSync(
+            path.join(dir, "medibridge-ai.md"),
+            toMarkdownFile(VALID_OPEN_SOURCE_FM),
+            "utf8"
+        )
+
+        const all = await getAllCaseStudies(dir)
+        assert.deepEqual(
+            all.map((c) => c.frontmatter.slug),
+            ["medibridge-ai", "healthcare-governance-compliance-platform"]
+        )
+
+        const first = await getCaseStudyBySlug("medibridge-ai", dir)
+        assert.ok(first)
+        assert.equal(first.prev, null)
+        assert.equal(first.next?.slug, "healthcare-governance-compliance-platform")
+
+        const second = await getCaseStudyBySlug("healthcare-governance-compliance-platform", dir)
+        assert.ok(second)
+        assert.equal(second.prev?.slug, "medibridge-ai")
+        assert.equal(second.next, null)
+    })
+
+    it("rejects duplicate order values across catalog entries", () => {
+        const first = validateProjectFrontmatter(VALID_OPEN_SOURCE_FM, "medibridge-ai")
+        const second = validateProjectFrontmatter(
+            { ...VALID_ANONYMIZED_FM, order: 1 },
+            "healthcare-governance-compliance-platform"
+        )
+        assert.throws(() => validateProjectCatalog([first, second]), /duplicate order/i)
+    })
+
+    it("loads and validates the real content/case-studies catalog including MediBridge AI", async () => {
+        const all = await getAllCaseStudies()
+        const medibridge = all.find((c) => c.frontmatter.slug === "medibridge-ai")
+        assert.ok(medibridge, "Expected medibridge-ai in content/case-studies")
+        assert.equal(medibridge.frontmatter.order, 1)
+        assert.equal(medibridge.frontmatter.featured, true)
+        assert.equal(medibridge.frontmatter.visibility, "open-source")
+        assert.equal(medibridge.diagrams.length, 3)
+    })
+})
