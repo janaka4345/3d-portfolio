@@ -1,9 +1,10 @@
-import { MetadataRoute } from "next"
+import type { MetadataRoute } from "next"
+import { SITE_URL } from "@/lib/site"
 
 export default function sitemap(): MetadataRoute.Sitemap {
     return [
         {
-            url: "https://www.janakakariyawasam.xyz",
+            url: SITE_URL,
             lastModified: new Date(),
             changeFrequency: "yearly",
             priority: 1,

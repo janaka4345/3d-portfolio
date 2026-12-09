@@ -2,6 +2,7 @@
 import { useMemo } from "react"
 import { Euler } from "three"
 
+import { SITE_URL } from "@/lib/site"
 import { useCarouselStore } from "@/store/carasoulStore"
 
 import BillBox from "./BillBox"
@@ -15,24 +16,24 @@ function BillboardCarasoul() {
             {
                 githubUrl: '/chatroom',
                 githubRealUrl: 'https://github.com/janaka4345/chatroom2',
-                websiteUrl: 'https://chatter.janakakariyawasam.xyz/'
+                websiteUrl: `${SITE_URL}/`
 
             },
             {
                 githubUrl: '/ai-pal',
                 githubRealUrl: 'https://github.com/janaka4345/ai-pal',
-                websiteUrl: 'https://aipal.janakakariyawasam.xyz/'
+                websiteUrl: `${SITE_URL}/`
 
             },
             {
                 githubUrl: '/3d-portfolio',
                 githubRealUrl: 'https://github.com/janaka4345/3d-portfolio',
-                websiteUrl: 'https://www.janakakariyawasam.xyz/'
+                websiteUrl: `${SITE_URL}/`
 
             }, {
                 githubUrl: '/fassion-ecomm',
                 githubRealUrl: 'https://github.com/janaka4345/fashion-ecommerce',
-                websiteUrl: 'https://fassion-ecommerce.janakakariyawasam.xyz/'
+                websiteUrl: `${SITE_URL}/`
 
             },
             {

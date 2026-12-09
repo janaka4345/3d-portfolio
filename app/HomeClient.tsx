@@ -16,7 +16,7 @@ export default function HomeClient() {
     }, [])
 
     return (
-        <main className="relative h-[100dvh] w-[100svw] overflow-hidden bg-[url('http://localhost:3000/lebombo_placeholder.jpg')] bg-cover bg-blend-lighten">
+        <main className="relative h-[100dvh] w-[100svw] overflow-hidden bg-[url('/lebombo_placeholder.jpg')] bg-cover bg-blend-lighten">
             <StartAnimation />
             {cue && (
                 <Suspense
