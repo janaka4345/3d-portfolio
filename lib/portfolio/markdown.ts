@@ -74,7 +74,7 @@ function extractH2Toc(html: string): TocItem[] {
 function extractHtmlAttribute(tag: string, attr: string): string | null {
     const regex = new RegExp(`${attr}="([^"]+)"`, "i")
     const match = regex.exec(tag)
-    return match ? match[1] : null
+    return match ? stripHtmlTags(match[1]) : null
 }
 
 export function namespaceSvgIds(svg: string, prefix: string): string {

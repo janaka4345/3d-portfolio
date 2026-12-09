@@ -278,7 +278,7 @@ describe("catalog loading and uniqueness validation", () => {
         assert.throws(() => validateProjectCatalog([first, second]), /duplicate order/i)
     })
 
-    it("loads and validates the real content/case-studies catalog including all 3 featured open-source Case Studies", async () => {
+    it("loads and validates the real content/case-studies catalog including MediBridge AI", async () => {
         const all = await getAllCaseStudies()
         const medibridge = all.find((c) => c.frontmatter.slug === "medibridge-ai")
         assert.ok(medibridge, "Expected medibridge-ai in content/case-studies")
@@ -286,46 +286,53 @@ describe("catalog loading and uniqueness validation", () => {
         assert.equal(medibridge.frontmatter.featured, true)
         assert.equal(medibridge.frontmatter.visibility, "open-source")
         assert.equal(medibridge.diagrams.length, 3)
+    })
 
-        const lendloop = all.find((c) => c.frontmatter.slug === "lendloop")
-        assert.ok(lendloop, "Expected lendloop in content/case-studies")
-        assert.equal(lendloop.frontmatter.title, "LendLoop")
-        assert.equal(lendloop.frontmatter.order, 2)
-        assert.equal(lendloop.frontmatter.featured, true)
-        assert.equal(lendloop.frontmatter.visibility, "open-source")
-        assert.equal(lendloop.frontmatter.liveUrl, "https://lendloop-dev.orynlabs.site/")
-        assert.equal(lendloop.frontmatter.repoUrl, "https://github.com/janaka4345/lendloop")
-        assert.equal(lendloop.diagrams.length, 3)
-        assert.doesNotMatch(lendloop.html, /<!--/)
-        assert.doesNotMatch(lendloop.html, /href="docs\/adr\//)
-        assert.match(
-            lendloop.html,
-            /href="https:\/\/github\.com\/janaka4345\/lendloop\/blob\/main\/docs\/adr\/0001-modular-monolith-and-convex-seams\.md"/
+    it("loads and validates Batch 1 anonymized case studies with locked metadata and diagrams", async () => {
+        const all = await getAllCaseStudies()
+
+        const healthcare = all.find(
+            (c) => c.frontmatter.slug === "healthcare-governance-compliance-platform"
         )
-
-        const kapruka = all.find((c) => c.frontmatter.slug === "kapruka-ai-ya")
-        assert.ok(kapruka, "Expected kapruka-ai-ya in content/case-studies")
-        assert.equal(kapruka.frontmatter.title, "Kapruka AI-ya")
-        assert.equal(kapruka.frontmatter.order, 3)
-        assert.equal(kapruka.frontmatter.featured, true)
-        assert.equal(kapruka.frontmatter.visibility, "open-source")
-        assert.equal(kapruka.frontmatter.liveUrl, "https://kapruka-assistant.orynlabs.site/")
-        assert.equal(
-            kapruka.frontmatter.repoUrl,
-            "https://github.com/janaka4345/kapruka-challange"
+        assert.ok(healthcare, "Expected healthcare-governance-compliance-platform in catalog")
+        assert.equal(healthcare.frontmatter.order, 4)
+        assert.equal(healthcare.frontmatter.featured, true)
+        assert.equal(healthcare.frontmatter.visibility, "anonymized")
+        assert.equal(healthcare.frontmatter.domain, "Healthcare AI & GRC")
+        assert.equal(healthcare.frontmatter.role, "Full-Stack & AI Systems Engineer")
+        assert.deepEqual(
+            healthcare.frontmatter.highlights.map((h) => h.value),
+            ["4 Coordinated Apps", "~167 Endpoints", "Bounded RAG + PII Masking"]
         )
-        assert.equal(kapruka.diagrams.length, 2)
-        assert.doesNotMatch(kapruka.html, /<!--/)
-        // Guard against the un-normalized source casing
-        assert.doesNotMatch(kapruka.html, /Kapruka Ai-ya/)
+        assert.equal(healthcare.diagrams.length, 2)
+        assert.deepEqual(
+            healthcare.diagrams.map((d) => d.title),
+            ["System Boundary & 4-App Topology", "Guarded AI & RAG Request Flow"]
+        )
+        assert.ok(healthcare.toc.some((t) => t.title === "Guarded AI & RAG Pipeline"))
+        assert.ok(healthcare.toc.some((t) => t.title === "Multi-Tenant Isolation & Async Workflows"))
 
-        const lendloopNav = await getCaseStudyBySlug("lendloop")
-        assert.ok(lendloopNav)
-        assert.equal(lendloopNav.prev?.slug, "medibridge-ai")
-        assert.equal(lendloopNav.next?.slug, "kapruka-ai-ya")
-
-        const kaprukaNav = await getCaseStudyBySlug("kapruka-ai-ya")
-        assert.ok(kaprukaNav)
-        assert.equal(kaprukaNav.prev?.slug, "lendloop")
+        const ats = all.find((c) => c.frontmatter.slug === "compliance-first-ats")
+        assert.ok(ats, "Expected compliance-first-ats in catalog")
+        assert.equal(ats.frontmatter.order, 5)
+        assert.equal(ats.frontmatter.featured, false)
+        assert.equal(ats.frontmatter.visibility, "anonymized")
+        assert.equal(ats.frontmatter.domain, "Care-Sector HR Tech")
+        assert.equal(ats.frontmatter.role, "Full-Stack & AI Systems Engineer")
+        assert.deepEqual(
+            ats.frontmatter.highlights.map((h) => h.value),
+            [
+                "13 Schema-Isolated Modules",
+                "OpenAPI → TS + Schemathesis",
+                "Vitest · Playwright · pytest",
+            ]
+        )
+        assert.equal(ats.diagrams.length, 2)
+        assert.deepEqual(
+            ats.diagrams.map((d) => d.title),
+            ["13-Module Monolith & Contract Pipeline", "LangGraph & pgvector AI Orchestration"]
+        )
+        assert.ok(ats.toc.some((t) => t.title === "Modular Monolith & Contract Governance"))
+        assert.ok(ats.toc.some((t) => t.title === "Stateful LangGraph & pgvector Pipeline"))
     })
 })
