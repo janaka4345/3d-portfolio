@@ -278,7 +278,7 @@ describe("catalog loading and uniqueness validation", () => {
         assert.throws(() => validateProjectCatalog([first, second]), /duplicate order/i)
     })
 
-    it("loads and validates the real content/case-studies catalog including MediBridge AI", async () => {
+    it("loads and validates the real content/case-studies catalog including all 3 featured open-source Case Studies", async () => {
         const all = await getAllCaseStudies()
         const medibridge = all.find((c) => c.frontmatter.slug === "medibridge-ai")
         assert.ok(medibridge, "Expected medibridge-ai in content/case-studies")
@@ -286,5 +286,46 @@ describe("catalog loading and uniqueness validation", () => {
         assert.equal(medibridge.frontmatter.featured, true)
         assert.equal(medibridge.frontmatter.visibility, "open-source")
         assert.equal(medibridge.diagrams.length, 3)
+
+        const lendloop = all.find((c) => c.frontmatter.slug === "lendloop")
+        assert.ok(lendloop, "Expected lendloop in content/case-studies")
+        assert.equal(lendloop.frontmatter.title, "LendLoop")
+        assert.equal(lendloop.frontmatter.order, 2)
+        assert.equal(lendloop.frontmatter.featured, true)
+        assert.equal(lendloop.frontmatter.visibility, "open-source")
+        assert.equal(lendloop.frontmatter.liveUrl, "https://lendloop-dev.orynlabs.site/")
+        assert.equal(lendloop.frontmatter.repoUrl, "https://github.com/janaka4345/lendloop")
+        assert.equal(lendloop.diagrams.length, 3)
+        assert.doesNotMatch(lendloop.html, /<!--/)
+        assert.doesNotMatch(lendloop.html, /href="docs\/adr\//)
+        assert.match(
+            lendloop.html,
+            /href="https:\/\/github\.com\/janaka4345\/lendloop\/blob\/main\/docs\/adr\/0001-modular-monolith-and-convex-seams\.md"/
+        )
+
+        const kapruka = all.find((c) => c.frontmatter.slug === "kapruka-ai-ya")
+        assert.ok(kapruka, "Expected kapruka-ai-ya in content/case-studies")
+        assert.equal(kapruka.frontmatter.title, "Kapruka AI-ya")
+        assert.equal(kapruka.frontmatter.order, 3)
+        assert.equal(kapruka.frontmatter.featured, true)
+        assert.equal(kapruka.frontmatter.visibility, "open-source")
+        assert.equal(kapruka.frontmatter.liveUrl, "https://kapruka-assistant.orynlabs.site/")
+        assert.equal(
+            kapruka.frontmatter.repoUrl,
+            "https://github.com/janaka4345/kapruka-challange"
+        )
+        assert.equal(kapruka.diagrams.length, 2)
+        assert.doesNotMatch(kapruka.html, /<!--/)
+        // Guard against the un-normalized source casing
+        assert.doesNotMatch(kapruka.html, /Kapruka Ai-ya/)
+
+        const lendloopNav = await getCaseStudyBySlug("lendloop")
+        assert.ok(lendloopNav)
+        assert.equal(lendloopNav.prev?.slug, "medibridge-ai")
+        assert.equal(lendloopNav.next?.slug, "kapruka-ai-ya")
+
+        const kaprukaNav = await getCaseStudyBySlug("kapruka-ai-ya")
+        assert.ok(kaprukaNav)
+        assert.equal(kaprukaNav.prev?.slug, "lendloop")
     })
 })
