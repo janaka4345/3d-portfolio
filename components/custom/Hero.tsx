@@ -29,17 +29,16 @@ const Hero = () => {
                     >
                         <div className="mr-auto place-self-center ">
                             <h1 className="mb-4 max-w-2xl text-center text-4xl font-extrabold leading-none tracking-tight whitespace-normal  md:text-left md:text-5xl xl:text-6xl">
-                                I bring IDEAS to LIFE
+                                I build the AI.
                                 <br />
-                                from
+                                And the app around it.
                                 <br />
-                                DESIGN to DATABASE!
+                                From PROMPT to PRODUCTION!
                             </h1>
                             <p className="mb-6 max-w-[80dvw] text-center text-sm font-light text-secondary-foreground md:max-w-[60dvw] md:text-left md:text-lg lg:mb-8 lg:text-xl">
-                                I'm a full-stack web developer passionate about
-                                creating beautiful and functional web
-                                experiences. Dive into my projects and let's
-                                chat about how I can help you build yours!
+                                From LangGraph agents and FastAPI backends to
+                                Next.js interfaces and AWS CI/CD. I'm Janaka,
+                                and I ship the whole thing.
                             </p>
                             <div className="flex flex-row justify-start  ">
                                 <Email />
