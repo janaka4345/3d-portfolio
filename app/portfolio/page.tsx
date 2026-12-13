@@ -108,7 +108,7 @@ export default async function StaticPortfolioPage() {
                                         <a
                                             href="#case-studies"
                                             className="text-xs font-medium text-sky-400 transition hover:text-sky-300"
-                                            aria-label={`Jump to Case Studies for ${pillar.name}`}
+                                            aria-label={`Work — jump to Case Studies for ${pillar.name}`}
                                         >
                                             Work ↓
                                         </a>
