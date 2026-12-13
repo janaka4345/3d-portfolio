@@ -10,6 +10,7 @@ import { type MenuItem } from "./Navbar"
 import Socials from "./Socials"
 import Email from "./Email"
 import Message from "./Message"
+import { PortfolioLink } from "./PortfolioLink"
 export default function MobileNav({ menuItems, handleClick }: { menuItems: MenuItem[], handleClick: (item: MenuItem["triggerName"]) => void }) {
     return (
         <div className="block lg:hidden">
@@ -49,6 +50,9 @@ export default function MobileNav({ menuItems, handleClick }: { menuItems: MenuI
                                 </Button>
                             </SheetClose>
                         ))}
+                        <PortfolioLink className="inline-flex touch-none items-center justify-center rounded-lg border border-sky-300/80 bg-slate-950/90 px-5 py-2.5 text-center text-sm font-semibold text-sky-300 shadow-sm transition hover:bg-slate-900 hover:text-white focus:outline-none focus:ring-4 focus:ring-sky-300/40">
+                            Portfolio
+                        </PortfolioLink>
                     </div>
                     <SheetClose asChild>
                         <Socials />

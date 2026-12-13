@@ -1,7 +1,8 @@
 "use client"
 
-import dynamic from "next/dynamic"
 import Loading from "@/components/skeletons/Loading"
+import dynamic from "next/dynamic"
+import { useState, type ReactNode } from "react"
 
 const HomeClient = dynamic(() => import("./HomeClient"), {
     ssr: false,
@@ -12,6 +13,17 @@ const HomeClient = dynamic(() => import("./HomeClient"), {
     ),
 })
 
-export default function HomeLoader() {
-    return <HomeClient />
+export default function HomeLoader({
+    bootEscapeHatch,
+}: {
+    bootEscapeHatch: ReactNode
+}) {
+    const [bootComplete, setBootComplete] = useState(false)
+
+    return (
+        <>
+            <HomeClient onBootComplete={() => setBootComplete(true)} />
+            {!bootComplete && bootEscapeHatch}
+        </>
+    )
 }
