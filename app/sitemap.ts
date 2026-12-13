@@ -1,12 +1,7 @@
-import { MetadataRoute } from "next"
+import { buildSitemapEntries, getAllProjects } from "@/lib/portfolio"
+import type { MetadataRoute } from "next"
 
-export default function sitemap(): MetadataRoute.Sitemap {
-    return [
-        {
-            url: "https://www.janakakariyawasam.xyz",
-            lastModified: new Date(),
-            changeFrequency: "yearly",
-            priority: 1,
-        },
-    ]
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+    const projects = await getAllProjects()
+    return buildSitemapEntries(projects)
 }

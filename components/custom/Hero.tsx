@@ -5,6 +5,7 @@ import { buttonVariants } from "../ui/button"
 import { cn } from "@/lib/utils"
 import Email from "./Email"
 import Message from "./Message"
+import { PortfolioLink } from "./PortfolioLink"
 const Hero = () => {
     const page = useStateEngine((state) => state.page)
     //animate presence?
@@ -40,8 +41,29 @@ const Hero = () => {
                                 Next.js interfaces and AWS CI/CD. I'm Janaka,
                                 and I ship the whole thing.
                             </p>
-                            <div className="flex flex-row justify-start  ">
-                                <Email />
+                            <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2 md:justify-start lg:gap-3">
+                                <PortfolioLink
+                                    className={cn(
+                                        buttonVariants({ variant: "customLink", size: "none" }),
+                                        "mr-0 lg:mr-0 shadow-md transition hover:bg-primary/90"
+                                    )}
+                                >
+                                    View Portfolio
+                                    <svg
+                                        className="-mr-1 ml-2 h-5 w-5"
+                                        fill="currentColor"
+                                        viewBox="0 0 20 20"
+                                        aria-hidden="true"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                        <path
+                                            fillRule="evenodd"
+                                            d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+                                            clipRule="evenodd"
+                                        ></path>
+                                    </svg>
+                                </PortfolioLink>
+                                <Email variant="cta" />
                                 <Message />
                             </div>
                         </div>

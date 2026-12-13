@@ -9,15 +9,24 @@ import {
 import { Canvas } from "@react-three/fiber"
 import { Physics } from "@react-three/rapier"
 import { Perf } from 'r3f-perf'
-import { Suspense, useEffect, useMemo, useRef } from "react"
 import { isMobile } from "react-device-detect"
 import { MathUtils } from "three"
 import Experience from "./Experience"
 import Lights from "./Lights"
 import CarouselButtons from "@/components/custom/CarouselButtons"
+import { SkipToPortfolioLink } from "@/components/custom/PortfolioLink"
+import { WebGLErrorBoundary, WebGLFallback } from "@/components/custom/WebGLFallback"
 import Loading from "@/components/skeletons/Loading"
+import { isWebGLAvailable } from "@/lib/experience/portfolioBridge"
+import { Suspense, useEffect, useMemo, useRef, useState } from "react"
 
-const World = () => {
+const World = ({
+    showSkipLink = true,
+    onWebGLUnavailable,
+}: {
+    showSkipLink?: boolean
+    onWebGLUnavailable?: () => void
+}) => {
 
     enum Controls {
         forward = "forward",
@@ -40,6 +49,7 @@ const World = () => {
 
     const cameraControlsRef = useRef<CameraControls>(null)
     const page = useStateEngine((state) => state.page)
+    const [webglSupported] = useState(() => isWebGLAvailable())
 
     useEffect(() => {
         cameraControlsRef.current?.reset()
@@ -47,16 +57,30 @@ const World = () => {
         return () => { }
     }, [])
 
+    useEffect(() => {
+        if (!webglSupported) {
+            onWebGLUnavailable?.()
+        }
+    }, [webglSupported, onWebGLUnavailable])
+
+    if (!webglSupported) {
+        return <WebGLFallback />
+    }
+
     return (
         // <StrictMode>//TODO
         <>
 
             {page === "projects" && <CarouselButtons />}
             {page != "home" && <TouchInput />}
+            <WebGLErrorBoundary onError={onWebGLUnavailable}>
             <KeyboardControls map={map}>
                 <Suspense
                     fallback={
-                        <Loading className='w-16 h-16 absolute left-1/2 top-1/2' />
+                        <>
+                            <Loading className='w-16 h-16 absolute left-1/2 top-1/2' />
+                            {showSkipLink && <SkipToPortfolioLink />}
+                        </>
                     }
                 >
                     <Canvas
@@ -108,6 +132,7 @@ const World = () => {
                     </Canvas>
                 </Suspense>
             </KeyboardControls>
+            </WebGLErrorBoundary>
         </>
         // </StrictMode>
     )

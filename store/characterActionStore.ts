@@ -1,5 +1,3 @@
-import { CameraControls, useKeyboardControls } from "@react-three/drei"
-import { Ref } from "react"
 import { create } from "zustand"
 export type State = {
     forward?: boolean

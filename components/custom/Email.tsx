@@ -1,10 +1,14 @@
-import { Button } from "../ui/button"
+import { Button, type ButtonProps } from "../ui/button"
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { toast } from "sonner"
 
 
 const emailAddress = 'janakchamantha12@gmail.com'
-const Email = () => {
+const Email = ({
+    variant = "customLink",
+}: {
+    variant?: ButtonProps["variant"]
+}) => {
     const handleCopy = (_: string, result: boolean) => {
         if (result) {
             toast.success("Email address has been copied successfully.")
@@ -20,7 +24,7 @@ const Email = () => {
     return (
         <CopyToClipboard text={emailAddress}
             onCopy={handleCopy}>
-            <Button variant="customLink" size="none"
+            <Button variant={variant} size="none"
             >
                 Email Me
                 <svg

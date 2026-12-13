@@ -1,53 +1,29 @@
-import { Navbar } from "@/components/custom/Navbar"
-import { Toaster } from "@/components/ui/sonner"
 import type { Metadata } from "next"
-import { Poppins } from "next/font/google"
+import { SITE_URL } from "@/lib/site"
 import "./globals.css"
-import { cn } from "@/lib/utils"
 
-const poppins = Poppins({ subsets: ["latin"], weight: ["400", "800"], variable: "--font-sans", })
-
+const DEFAULT_TITLE = "Janaka Kariyawasam | Full-Stack, AI & 3D Engineer"
+const DEFAULT_DESCRIPTION =
+    "Full-stack, AI, and 3D software engineer specializing in Next.js, React, TypeScript, Python, and cloud architecture. Explore interactive 3D work and engineering case studies."
 
 export const metadata: Metadata = {
-    title: "Janaka Kariyawasam | Full Stack Web Developer | Designer",
-    description:
-        "I'm a skilled full stack web developer and UX/UI designer  with experience in Node, React and Typescript/Javascript. Explore my portfolio to see my latest projects and contact me for your web development needs.",
-
-    metadataBase: new URL('https://www.janakakariyawasam.xyz'),
-
+    metadataBase: new URL(SITE_URL),
+    title: {
+        default: DEFAULT_TITLE,
+        template: "%s | Janaka Kariyawasam",
+    },
+    description: DEFAULT_DESCRIPTION,
     openGraph: {
         type: "website",
-        url: "https://www.janakakariyawasam.xyz",
-        title: "Janaka Kariyawasam | Full Stack Web Developer | Designer",
-        description: "I'm a skilled full stack web developer and UX/UI designer  with experience in Node, React and Typescript/Javascript. Explore my portfolio to see my latest projects and contact me for your web development needs.",
-        siteName: "My Portfolio Website",
-        images: [
-            {
-                url: 'https://res.cloudinary.com/dqjfskfxu/image/upload/v1717634874/3d-portfolio/bacwjazkaabixmf6v9pr.png',
-            },
-        ],
+        url: SITE_URL,
+        title: DEFAULT_TITLE,
+        description: DEFAULT_DESCRIPTION,
+        siteName: "Janaka Kariyawasam Portfolio",
     },
-    // twitter: {
-    //     images: [
-    //         {
-    //             url: 'https://res.cloudinary.com/dqjfskfxu/image/upload/v1717634874/3d-portfolio/bacwjazkaabixmf6v9pr.png',
-    //         },
-    //     ]
-    // },
-
-    twitter: { card: "summary_large_image", site: "https://www.janakakariyawasam.xyz", creator: "Janaka Kariyawasam", "images": "https://res.cloudinary.com/dqjfskfxu/image/upload/v1717634874/3d-portfolio/bacwjazkaabixmf6v9pr.png" },
-
-    alternates: {
-        canonical: '/',
-        languages: {
-            'en-US': '/en-US',
-            'de-DE': '/de-DE',
-        },
+    twitter: {
+        card: "summary_large_image",
+        creator: "Janaka Kariyawasam",
     },
-    // openGraph: {
-    //     images: '/og-image.png',
-    // },
-
 }
 
 export default function RootLayout({
@@ -57,16 +33,8 @@ export default function RootLayout({
 }>) {
     return (
         <html lang="en">
-            <body
-                // className={poppins.className}
-                className={cn(
-                    "min-h-screen bg-background font-sans antialiased",
-                    poppins.variable
-                )}
-            >
-                <Navbar />
+            <body className="min-h-screen bg-background antialiased">
                 {children}
-                <Toaster position="bottom-right" expand={false} richColors />
             </body>
         </html>
     )

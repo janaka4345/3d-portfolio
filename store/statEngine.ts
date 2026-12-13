@@ -1,5 +1,5 @@
-import { CameraControls } from "@react-three/drei"
-import { Ref } from "react"
+import type { CameraControls } from "@react-three/drei"
+import type { Ref } from "react"
 import { create } from "zustand"
 
 export type Page = "load" | "home" | "skills" | "projects" | null

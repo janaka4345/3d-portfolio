@@ -5,6 +5,7 @@ import { Button, buttonVariants } from "../ui/button"
 import Email from "./Email"
 import Message from "./Message"
 import MobileNav from "./MobileNav"
+import { PortfolioLink } from "./PortfolioLink"
 import Socials from "./Socials"
 import { LazyMotion, domAnimation, m } from "framer-motion"
 import { toast } from "sonner"
@@ -89,6 +90,11 @@ export const Navbar = () => {
                                     </Button>
                                 </li>
                             ))}
+                            <li>
+                                <PortfolioLink className="mb-2 inline-flex touch-none items-center rounded-lg border border-sky-400/70 bg-slate-950/90 px-3.5 py-2 text-sm font-semibold text-sky-300 shadow-sm transition hover:border-sky-300 hover:bg-slate-900 hover:text-white focus:outline-none focus:ring-4 focus:ring-sky-300/40 lg:text-lg">
+                                    Portfolio
+                                </PortfolioLink>
+                            </li>
 
                         </ul>
                     </div>
