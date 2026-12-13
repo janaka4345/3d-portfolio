@@ -22,7 +22,10 @@ export default function HomeLoader({
 
     return (
         <>
-            <HomeClient onBootComplete={() => setBootComplete(true)} />
+            <HomeClient
+                bootComplete={bootComplete}
+                onBootComplete={() => setBootComplete(true)}
+            />
             {!bootComplete && bootEscapeHatch}
         </>
     )

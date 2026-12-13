@@ -28,6 +28,7 @@ export function WebGLFallback() {
 
 interface WebGLErrorBoundaryProps {
     children: React.ReactNode
+    onError?: () => void
 }
 
 interface WebGLErrorBoundaryState {
@@ -45,6 +46,10 @@ export class WebGLErrorBoundary extends React.Component<
 
     static getDerivedStateFromError(): WebGLErrorBoundaryState {
         return { hasError: true }
+    }
+
+    componentDidCatch() {
+        this.props.onError?.()
     }
 
     render() {

@@ -20,7 +20,13 @@ import Loading from "@/components/skeletons/Loading"
 import { isWebGLAvailable } from "@/lib/experience/portfolioBridge"
 import { Suspense, useEffect, useMemo, useRef, useState } from "react"
 
-const World = () => {
+const World = ({
+    showSkipLink = true,
+    onWebGLUnavailable,
+}: {
+    showSkipLink?: boolean
+    onWebGLUnavailable?: () => void
+}) => {
 
     enum Controls {
         forward = "forward",
@@ -51,6 +57,12 @@ const World = () => {
         return () => { }
     }, [])
 
+    useEffect(() => {
+        if (!webglSupported) {
+            onWebGLUnavailable?.()
+        }
+    }, [webglSupported, onWebGLUnavailable])
+
     if (!webglSupported) {
         return <WebGLFallback />
     }
@@ -61,13 +73,13 @@ const World = () => {
 
             {page === "projects" && <CarouselButtons />}
             {page != "home" && <TouchInput />}
-            <WebGLErrorBoundary>
+            <WebGLErrorBoundary onError={onWebGLUnavailable}>
             <KeyboardControls map={map}>
                 <Suspense
                     fallback={
                         <>
                             <Loading className='w-16 h-16 absolute left-1/2 top-1/2' />
-                            <SkipToPortfolioLink />
+                            {showSkipLink && <SkipToPortfolioLink />}
                         </>
                     }
                 >
