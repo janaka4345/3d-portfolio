@@ -354,7 +354,7 @@ describe("catalog loading and uniqueness validation", () => {
                 order: 8,
                 liveUrl: "https://orynlabs.site",
                 repoUrl: "https://github.com/janaka4345/orynlabs",
-                prevSlug: "z-chat-ai",
+                prevSlug: "care-workforce-operations-platform",
             },
             {
                 slug: "3d-developer-portfolio",
@@ -362,7 +362,7 @@ describe("catalog loading and uniqueness validation", () => {
                 order: 10,
                 liveUrl: "https://janakakariyawasam.orynlabs.site/",
                 repoUrl: "https://github.com/janaka4345/3d-portfolio",
-                prevSlug: "oryn-labs",
+                prevSlug: "recruitment-assessment-suite",
             },
         ] as const
 
@@ -393,5 +393,74 @@ describe("catalog loading and uniqueness validation", () => {
         assert.doesNotMatch(portfolio3d.html, /\.xyz\b/i)
         assert.match(portfolio3d.html, /3D Experience/)
         assert.match(portfolio3d.html, /Static Portfolio/)
+    })
+
+    it("loads and validates Batch 2 anonymized case studies and completes the 10-project catalog", async () => {
+        const all = await getAllCaseStudies()
+        assert.equal(all.length, 10, "Expected complete 10-project catalog")
+        assert.deepEqual(
+            all.map((c) => c.frontmatter.order),
+            [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        )
+
+        const workforce = all.find(
+            (c) => c.frontmatter.slug === "care-workforce-operations-platform"
+        )
+        assert.ok(workforce, "Expected care-workforce-operations-platform in catalog")
+        assert.equal(workforce.frontmatter.title, "Care Workforce Operations Platform")
+        assert.equal(workforce.frontmatter.order, 7)
+        assert.equal(workforce.frontmatter.featured, false)
+        assert.equal(workforce.frontmatter.visibility, "anonymized")
+        assert.equal(workforce.frontmatter.domain, "Workforce Operations")
+        assert.equal(workforce.frontmatter.role, "Full-Stack Software Engineer")
+        assert.deepEqual(
+            workforce.frontmatter.highlights.map((h) => h.value),
+            ["429 Endpoints · 9 Schemas", "1,034 TS/TSX Modules", "Transactional Outbox + CQRS"]
+        )
+        assert.equal(workforce.diagrams.length, 1)
+        assert.deepEqual(
+            workforce.diagrams.map((d) => d.title),
+            ["Multi-Tenant CQRS, WebSocket & Transactional Outbox"]
+        )
+        assert.ok(workforce.diagrams[0].width > 0 && workforce.diagrams[0].height > 0)
+        assert.ok(workforce.toc.some((t) => t.title === "Multi-Tenancy, CQRS & Real-Time Scheduling"))
+        assert.ok(workforce.toc.some((t) => t.title === "Transactional Outbox & Compliance Automation"))
+        // Zero AI/LLM claims for Care Workforce Operations Platform
+        assert.doesNotMatch(workforce.html, /\b(AI|LLM|LangGraph|OpenAI|Vertex AI|Bedrock|RAG|pgvector)\b/i)
+
+        const workforceNav = await getCaseStudyBySlug("care-workforce-operations-platform")
+        assert.ok(workforceNav)
+        assert.equal(workforceNav.prev?.slug, "z-chat-ai")
+        assert.equal(workforceNav.next?.slug, "oryn-labs")
+
+        const recruitment = all.find(
+            (c) => c.frontmatter.slug === "recruitment-assessment-suite"
+        )
+        assert.ok(recruitment, "Expected recruitment-assessment-suite in catalog")
+        assert.equal(recruitment.frontmatter.title, "Recruitment Reference & Assessment Suite")
+        assert.equal(recruitment.frontmatter.order, 9)
+        assert.equal(recruitment.frontmatter.featured, false)
+        assert.equal(recruitment.frontmatter.visibility, "anonymized")
+        assert.equal(recruitment.frontmatter.domain, "HR Tech & Assessments")
+        assert.equal(recruitment.frontmatter.role, "Full-Stack & AI Integration Engineer")
+        assert.deepEqual(
+            recruitment.frontmatter.highlights.map((h) => h.value),
+            ["4 Apps · ~587 Endpoints", "34+ Sprints · 119 Migrations", "Stripe · Multi-SMS · Vertex AI"]
+        )
+        assert.equal(recruitment.diagrams.length, 1)
+        assert.deepEqual(
+            recruitment.diagrams.map((d) => d.title),
+            ["4-App Security Boundary & Provider Adapter Topology"]
+        )
+        assert.ok(recruitment.diagrams[0].width > 0 && recruitment.diagrams[0].height > 0)
+        assert.ok(recruitment.toc.some((t) => t.title === "Multi-Portal Security Boundaries"))
+        assert.ok(recruitment.toc.some((t) => t.title === "Assessment Integrity & Provider Adapters"))
+        // No LangGraph or streaming claims for Recruitment Reference & Assessment Suite
+        assert.doesNotMatch(recruitment.html, /\b(LangGraph|SSE|streaming)\b/i)
+
+        const recruitmentNav = await getCaseStudyBySlug("recruitment-assessment-suite")
+        assert.ok(recruitmentNav)
+        assert.equal(recruitmentNav.prev?.slug, "oryn-labs")
+        assert.equal(recruitmentNav.next?.slug, "3d-developer-portfolio")
     })
 })
