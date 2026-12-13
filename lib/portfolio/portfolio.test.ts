@@ -335,4 +335,63 @@ describe("catalog loading and uniqueness validation", () => {
         assert.ok(ats.toc.some((t) => t.title === "Modular Monolith & Contract Governance"))
         assert.ok(ats.toc.some((t) => t.title === "Stateful LangGraph & pgvector Pipeline"))
     })
+
+    it("loads and validates remaining open-source Case Studies (Z Chat AI, Oryn Labs, 3D Developer Portfolio)", async () => {
+        const all = await getAllCaseStudies()
+
+        const expectedEntries = [
+            {
+                slug: "z-chat-ai",
+                title: "Z Chat AI",
+                order: 6,
+                liveUrl: "https://z-chat-ai.orynlabs.site/",
+                repoUrl: "https://github.com/janaka4345/z-chat-ai",
+                prevSlug: "compliance-first-ats",
+            },
+            {
+                slug: "oryn-labs",
+                title: "Oryn Labs",
+                order: 8,
+                liveUrl: "https://orynlabs.site",
+                repoUrl: "https://github.com/janaka4345/orynlabs",
+                prevSlug: "z-chat-ai",
+            },
+            {
+                slug: "3d-developer-portfolio",
+                title: "3D Interactive Developer Portfolio",
+                order: 10,
+                liveUrl: "https://janakakariyawasam.orynlabs.site/",
+                repoUrl: "https://github.com/janaka4345/3d-portfolio",
+                prevSlug: "oryn-labs",
+            },
+        ] as const
+
+        for (const expected of expectedEntries) {
+            const entry = all.find((c) => c.frontmatter.slug === expected.slug)
+            assert.ok(entry, `Expected ${expected.slug} in content/case-studies`)
+            assert.equal(entry.frontmatter.title, expected.title)
+            assert.equal(entry.frontmatter.order, expected.order)
+            assert.equal(entry.frontmatter.featured, false)
+            assert.equal(entry.frontmatter.visibility, "open-source")
+            assert.equal(entry.frontmatter.liveUrl, expected.liveUrl)
+            assert.equal(entry.frontmatter.repoUrl, expected.repoUrl)
+            assert.equal(entry.diagrams.length, 1)
+            assert.doesNotMatch(entry.html, /<!--/)
+
+            const nav = await getCaseStudyBySlug(expected.slug)
+            assert.ok(nav)
+            assert.equal(nav.prev?.slug, expected.prevSlug)
+            if (expected.order === 10) {
+                assert.equal(nav.next, null)
+            }
+        }
+
+        const zChat = all.find((c) => c.frontmatter.slug === "z-chat-ai")!
+        assert.doesNotMatch(zChat.html, /z-chat-ai/)
+
+        const portfolio3d = all.find((c) => c.frontmatter.slug === "3d-developer-portfolio")!
+        assert.doesNotMatch(portfolio3d.html, /\.xyz\b/i)
+        assert.match(portfolio3d.html, /3D Experience/)
+        assert.match(portfolio3d.html, /Static Portfolio/)
+    })
 })
