@@ -1,16 +1,28 @@
 import { PortfolioFooter } from "@/components/portfolio/PortfolioFooter"
 import { PortfolioHeader } from "@/components/portfolio/PortfolioHeader"
 import { ProjectCard } from "@/components/portfolio/ProjectCard"
-import { getAllCaseStudies, SKILL_PILLARS } from "@/lib/portfolio"
+import {
+    buildPortfolioJsonLd,
+    getAllCaseStudies,
+    PORTFOLIO_DESCRIPTION,
+    PORTFOLIO_TITLE,
+    serializeJsonLd,
+    SKILL_PILLARS,
+} from "@/lib/portfolio"
 import { ArrowDownRight, Box, Mail } from "lucide-react"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-    title: "Engineering Portfolio & Case Studies",
-    description:
-        "Architecture deep-dives, open-source systems, and anonymized commercial engineering case studies by Janaka Kariyawasam across AI systems, full-stack web, backend data, and cloud DevSecOps.",
+    title: PORTFOLIO_TITLE,
+    description: PORTFOLIO_DESCRIPTION,
     alternates: {
         canonical: "/portfolio",
+    },
+    openGraph: {
+        type: "website",
+        url: "/portfolio",
+        title: PORTFOLIO_TITLE,
+        description: PORTFOLIO_DESCRIPTION,
     },
 }
 
@@ -25,9 +37,14 @@ export default async function StaticPortfolioPage() {
     const studies = await getAllCaseStudies()
     const featured = studies.filter((s) => s.frontmatter.featured)
     const archive = studies.filter((s) => !s.frontmatter.featured)
+    const jsonLd = buildPortfolioJsonLd(studies.map((s) => s.frontmatter))
 
     return (
         <div className="min-h-screen bg-[#090D16] text-[#E2E8F0]">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+            />
             <PortfolioHeader />
 
             <main className="mx-auto max-w-6xl space-y-16 px-6 pt-12">

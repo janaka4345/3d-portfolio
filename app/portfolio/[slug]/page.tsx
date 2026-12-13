@@ -2,7 +2,12 @@ import { CaseStudyGallery } from "@/components/portfolio/CaseStudyGallery"
 import { PortfolioFooter } from "@/components/portfolio/PortfolioFooter"
 import { PortfolioHeader } from "@/components/portfolio/PortfolioHeader"
 import { VisibilityBadge } from "@/components/portfolio/VisibilityBadge"
-import { getAllProjectSlugs, getCaseStudyBySlug } from "@/lib/portfolio"
+import {
+    buildCaseStudyJsonLd,
+    getAllProjectSlugs,
+    getCaseStudyBySlug,
+    serializeJsonLd,
+} from "@/lib/portfolio"
 import {
     ArrowLeft,
     ArrowRight,
@@ -65,9 +70,14 @@ export default async function CaseStudyDetailPage({
 
     const { caseStudy, prev, next } = data
     const { frontmatter: project, html, toc, diagrams } = caseStudy
+    const jsonLd = buildCaseStudyJsonLd(project)
 
     return (
         <div className="min-h-screen bg-[#090D16] text-[#E2E8F0]">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+            />
             <PortfolioHeader isDetailPage />
 
             {/* Full-Bleed #111827 Header Band */}

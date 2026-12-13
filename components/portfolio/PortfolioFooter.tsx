@@ -1,8 +1,7 @@
+import { GITHUB_URL, LINKEDIN_URL } from "@/lib/site"
 import { Box, Github, Linkedin, Mail } from "lucide-react"
 
 const CONTACT_EMAIL = "janakchamantha12@gmail.com"
-const GITHUB_URL = "https://github.com/janaka4345"
-const LINKEDIN_URL = "https://www.linkedin.com/in/janaka-kariyawasam1256"
 
 export function PortfolioFooter() {
     return (

@@ -38,3 +38,13 @@ export {
     type SkillPillarDefinition,
     type SkillPillarId,
 } from "./taxonomy.ts"
+export {
+    buildCaseStudyJsonLd,
+    buildPortfolioJsonLd,
+    buildSitemapEntries,
+    PORTFOLIO_DESCRIPTION,
+    PORTFOLIO_TITLE,
+    serializeJsonLd,
+    type JsonLdDocument,
+    type PortfolioSitemapEntry,
+} from "./seo.ts"
