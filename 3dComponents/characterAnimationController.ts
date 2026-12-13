@@ -18,24 +18,30 @@ let prevAction
 
 let idleAnimationNumber = 0
 let prevIdleAnimationNumber = -1
+let homeStartTime: number | null = null
+
+export const resetCharacterAnimationController = () => {
+    idleAnimationNumber = 0
+    prevIdleAnimationNumber = -1
+    homeStartTime = null
+}
 
 const characterAnimationController = (state: RootState) => {
-    // get the  character moves with key presses
+    // get the character moves with key presses
     characterMove = useCharacterAction.getState()
-    //get the current page state
+    // get the current page state
     page = useStateEngine.getState().page
     prevPage = useStateEngine.getState().prevPage
-    //get the animations from store
+    // get the animations from store
     animation = useAnimationStore.getState().animations
 
-    //get the set animation and animation current /previous state from store
+    if (!animation) return
 
+    // get the set animation and animation current / previous state from store
     currentState = useStateEngine.getState().state
     previousState = useStateEngine.getState().prevState
 
     prevAction = useStateEngine.getState().prevAction
-
-    idleAnimationNumber = Math.floor((state.clock.getElapsedTime() * 0.1) % 3)
 
     // change the character state based on player input
     if (
@@ -45,7 +51,6 @@ const characterAnimationController = (state: RootState) => {
             characterMove.right) &&
         currentState != "walk"
     ) {
-        // console.log("state walk set")
         setState("walk")
         setPrevState("idle")
     }
@@ -56,46 +61,45 @@ const characterAnimationController = (state: RootState) => {
         !characterMove.right &&
         currentState != "idle"
     ) {
-        // console.log("state idle set")
-
         setState("idle")
         setPrevState("walk")
     }
 
-    // changing the character animations
+    // returning to home from another page: restart rotation at the waving animation (clip 0)
     if (page === "home" && prevPage != null) {
+        animation.actions?.[animation.clips[1].name]?.fadeOut(1)
+        animation.actions?.[animation.clips[4].name]?.fadeOut(1)
+        homeStartTime = state.clock.getElapsedTime()
         idleAnimationNumber = 0
         prevIdleAnimationNumber = -1
         setPrevPage(null)
     }
-    // console.log({
-    //     clock: state.clock.elapsedTime,
-    //     idleAnimationNumber,
-    //     prevIdleAnimationNumber,
-    // })
 
-    if (
-        page === "home" &&
-        idleAnimationNumber != prevIdleAnimationNumber &&
-        animation
-    ) {
-        // console.log("animation controller run**********")
+    if (page === "home") {
+        if (homeStartTime === null) {
+            homeStartTime = state.clock.getElapsedTime()
+        }
+        const homeElapsed = Math.max(0, state.clock.getElapsedTime() - homeStartTime)
+        idleAnimationNumber = Math.floor((homeElapsed * 0.1) % 3)
 
-        // rotate  three idle animations
-        prevIdleAnimationNumber != -1 &&
-            // @ts-ignore
-            animation?.actions?.[
-                animation.clips[prevIdleAnimationNumber].name
-            ].fadeOut(2)
+        const nextAction = animation.actions?.[animation.clips[idleAnimationNumber].name]
 
-        // @ts-ignore
-        animation?.actions?.[animation.clips[idleAnimationNumber].name]
-            .reset()
-            .fadeIn(2)
-            .play()
+        if (idleAnimationNumber != prevIdleAnimationNumber || (nextAction && !nextAction.isRunning())) {
+            if (prevIdleAnimationNumber !== -1 && prevIdleAnimationNumber !== idleAnimationNumber) {
+                animation.actions?.[animation.clips[prevIdleAnimationNumber].name]?.fadeOut(2)
+                nextAction?.reset().fadeIn(2).play()
+            } else if (nextAction && !nextAction.isRunning()) {
+                // First animation on load: apply immediately at full weight (no fade-in from static bind pose)
+                nextAction.reset().setEffectiveWeight(1).play()
+            } else if (nextAction) {
+                nextAction.setEffectiveWeight(1)
+            }
 
-        currentState != "idle" ? setState("idle") : null
-        prevIdleAnimationNumber = idleAnimationNumber
+            if (currentState != "idle") {
+                setState("idle")
+            }
+            prevIdleAnimationNumber = idleAnimationNumber
+        }
     }
 
     if (
@@ -103,14 +107,13 @@ const characterAnimationController = (state: RootState) => {
         currentState != previousState &&
         currentState === "walk"
     ) {
-        // @ts-ignore
-        animation?.actions?.[animation.clips[1].name].fadeOut(1)
-
-        // @ts-ignore
-        animation?.actions?.[animation.clips[4].name].reset().fadeIn(1).play()
-        // setPrevAction(animation.clips[0].name)
+        if (prevIdleAnimationNumber !== -1 && prevIdleAnimationNumber !== 4) {
+            animation.actions?.[animation.clips[prevIdleAnimationNumber].name]?.fadeOut(1)
+        }
+        animation.actions?.[animation.clips[1].name]?.fadeOut(1)
+        animation.actions?.[animation.clips[4].name]?.reset().fadeIn(1).play()
         setPrevState("walk")
-        prevIdleAnimationNumber = idleAnimationNumber
+        prevIdleAnimationNumber = 4
     }
 
     if (
@@ -118,14 +121,13 @@ const characterAnimationController = (state: RootState) => {
         currentState != previousState &&
         currentState === "idle"
     ) {
-        // @ts-ignore
-        animation?.actions?.[animation.clips[4].name].fadeOut(1)
-
-        // @ts-ignore
-        animation?.actions?.[animation.clips[1].name].reset().fadeIn(1).play()
-        // setPrevAction(animation.clips[5].name)
+        if (prevIdleAnimationNumber !== -1 && prevIdleAnimationNumber !== 1) {
+            animation.actions?.[animation.clips[prevIdleAnimationNumber].name]?.fadeOut(1)
+        }
+        animation.actions?.[animation.clips[4].name]?.fadeOut(1)
+        animation.actions?.[animation.clips[1].name]?.reset().fadeIn(1).play()
         setPrevState("idle")
-        prevIdleAnimationNumber = idleAnimationNumber
+        prevIdleAnimationNumber = 1
     }
 }
 export default characterAnimationController

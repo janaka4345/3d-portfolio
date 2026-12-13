@@ -1,9 +1,9 @@
-// import { useStateEngine } from "@/store/statEngine";
 import { useAnimationStore } from "@/store/animationStore"
+import { useStateEngine } from "@/store/statEngine"
 import { useAnimations, useGLTF } from "@react-three/drei"
 import { type ThreeElements } from "@react-three/fiber"
 
-import { Ref, forwardRef, useEffect, useLayoutEffect } from "react"
+import { Ref, forwardRef, useEffect, useLayoutEffect, useMemo } from "react"
 import {
     AnimationClip,
     type BufferGeometry,
@@ -12,6 +12,7 @@ import {
     type NormalBufferAttributes,
     type Object3DEventMap,
 } from "three"
+import { resetCharacterAnimationController } from "./characterAnimationController"
 
 const PlayerModel = (
     props: ThreeElements["mesh"],
@@ -47,15 +48,36 @@ const PlayerModel = (
                 child.castShadow = true
             }
         })
-    }, [playerAvatar.scene])
 
-    // console.log(animation);
+        // Apply the initial waving animation before the first paint so the avatar never appears in a static bind pose
+        if (useStateEngine.getState().page === "home") {
+            const waveClip = animation.clips[0]
+            const waveAction = waveClip ? animation.actions?.[waveClip.name] : null
+            if (waveAction && !waveAction.isRunning()) {
+                waveAction.reset().setEffectiveWeight(1).play()
+                animation.mixer.update(0)
+            }
+        }
+    }, [playerAvatar.scene, animation])
 
     useEffect(() => {
+        resetCharacterAnimationController()
         setAnimation(animation)
-        // const anima = animation?.actions?.[animation.clips[num].name]
-        // anima?.play()
-    }, [])
+
+        if (useStateEngine.getState().page === "home") {
+            const waveClip = animation.clips[0]
+            const waveAction = waveClip ? animation.actions?.[waveClip.name] : null
+            if (waveAction && !waveAction.isRunning()) {
+                waveAction.reset().setEffectiveWeight(1).play()
+                animation.mixer.update(0)
+            }
+        }
+
+        return () => {
+            setAnimation(null)
+            resetCharacterAnimationController()
+        }
+    }, [animation, setAnimation])
 
     return (
         <mesh ref={playerRef}>
@@ -66,29 +88,35 @@ const PlayerModel = (
 
 const PlayerAvatar = forwardRef(PlayerModel)
 export default PlayerAvatar
-// useGLTF.preload(['./characterCompresed.glb', './F_Standing_Idle_Variations_003.glb', './M_Standing_Expressions_001.glb', './M_Standing_Expressions_013.glb', './M_Walk_001.glb',
-//     './M_Jog_003.glb'])
 
 function useLoadGLTFModels() {
-    const animationArray: AnimationClip[] = []
-
-    //Character loadedAP
-    // const playerAvatar = useGLTF("./characterCompresed.glb")
+    // Character model
     const playerAvatar = useGLTF("./avatarcompreed.glb")
 
-    //character animations loaded
-    const glbAnimation1 = useGLTF("./M_Standing_Expressions_001.glb")
-    const glbAnimation2 = useGLTF("./F_Standing_Idle_Variations_003.glb")
-    const glbAnimation3 = useGLTF("./M_Standing_Expressions_013.glb")
-    const glbAnimation4 = useGLTF("./idle.glb")
-    const glbAnimation5 = useGLTF("./walking2.glb")
+    // Character animations: index 0 is the waving hand animation played first on load
+    const glbWave = useGLTF("./M_Standing_Expressions_013.glb")
+    const glbIdleVariation = useGLTF("./F_Standing_Idle_Variations_003.glb")
+    const glbExpression = useGLTF("./M_Standing_Expressions_001.glb")
+    const glbIdle = useGLTF("./idle.glb")
+    const glbWalk = useGLTF("./walking2.glb")
 
-    //add animations to  to animation array
-    animationArray.push(glbAnimation1.animations[0])
-    animationArray.push(glbAnimation2.animations[0])
-    animationArray.push(glbAnimation3.animations[0])
-    animationArray.push(glbAnimation4.animations[0])
-    animationArray.push(glbAnimation5.animations[0])
+    // Memoize the clip array so useAnimations does not tear down and stop active actions on re-render
+    const animationArray = useMemo<AnimationClip[]>(
+        () => [
+            glbWave.animations[0],
+            glbIdleVariation.animations[0],
+            glbExpression.animations[0],
+            glbIdle.animations[0],
+            glbWalk.animations[0],
+        ],
+        [
+            glbWave.animations,
+            glbIdleVariation.animations,
+            glbExpression.animations,
+            glbIdle.animations,
+            glbWalk.animations,
+        ]
+    )
 
     return { animationArray, playerAvatar }
 }
