@@ -1,8 +1,8 @@
 ---
 slug: "recruitment-assessment-suite"
 title: "Recruitment Reference & Assessment Suite"
-tagline: "Four-application recruitment and proctored assessment suite (~587 endpoints) with SQLAlchemy tenant hooks, RJSF forms, Stripe billing, and Vertex AI pipelines."
-summary: "Architected and delivered a multi-tenant recruitment reference-checking and candidate-assessment suite spanning one FastAPI modular monolith and three specialized React portals. Implemented session-level SQLAlchemy tenant isolation, dynamic JSON-Schema assessment integrity flows, Stripe credit/subscription billing, and service-oriented Vertex AI + OpenAI pipelines across 34+ Agile sprints."
+tagline: "Four-app recruitment and proctored assessment suite (~587 endpoints) with SQLAlchemy tenant hooks, RJSF forms, and Vertex AI pipelines."
+summary: "Owned the service-oriented Vertex AI and OpenAI integration stack while contributing across the FastAPI modular monolith and three React SPAs within a 6–8 member Agile team over 34+ sprints—covering SQLAlchemy tenant hooks, RJSF forms, Stripe billing, and multi-portal workflows."
 domain: "HR Tech & Assessments"
 role: "Full-Stack & AI Integration Engineer"
 teamContext: "Cross-functional Agile product team (6–8 members; iterative delivery across 34+ sprints)"
@@ -48,55 +48,35 @@ visibility: "anonymized"
 
 ## Executive Summary
 
-**Recruitment Reference & Assessment Suite** is a multi-tenant recruitment operations, reference-checking, and candidate-evaluation platform coordinating **four applications**: one Python FastAPI modular monolith (~587 API endpoints and ~119 Alembic migrations delivered iteratively across 34+ sprints) and **three specialized React SPAs** serving agency recruiters, external candidates and referees, and third-party ATS/recruitment platform integrations.
+**Recruitment Reference & Assessment Suite** is a multi-tenant hiring verification and candidate-evaluation platform coordinating **four applications**: one Python FastAPI modular monolith (~587 API endpoints and ~119 Alembic migrations delivered across 34+ sprints) and **three specialized React 18 / TypeScript SPAs** serving agency recruiters, external candidates and referees, and embedded third-party ATS/recruitment platform integrations.
 
-The suite unifies end-to-end hiring verification—dynamic JSON-Schema questionnaires, web and phone reference checks, proctored candidate assessments, branded PDF report generation, Stripe subscription and credit-wallet billing, multi-provider SMS/email orchestration, national background-check webhooks, and service-oriented Vertex AI + OpenAI pipelines for question generation, executive summaries, and sentiment analysis.
-
-| Dimension | Implementation Highlights |
-| --- | --- |
-| **Domain** | Recruitment Reference Checking, Proctored Candidate Assessments, Branded Evaluation Reports, Metered Credit & Subscription Billing |
-| **Topology** | 4 coordinated applications: 1 FastAPI Modular Monolith (~587 endpoints, ~119 Alembic migrations across 34+ sprints) + 3 React SPAs |
-| **Backend Core** | Python 3.12+, FastAPI, Uvicorn/Gunicorn, Pydantic v2, SQLAlchemy 2.0, Alembic, MySQL 8 (`aiomysql`/`pymysql`), 4 persistence modules (`app`, `identity`, `billing`, `common`), `structlog`, Sentry |
-| **Frontends** | React 18, TypeScript, Vite, React Router 6, TanStack React Query, Zustand / Redux Toolkit, Axios + `axios-auth-refresh`, RJSF (React JSON Schema Form) + AJV / Zod, Tailwind CSS, Radix, Lexical, Stripe.js, shared internal design system |
-| **Integrations & AI** | Stripe subscriptions/wallets/webhooks, multi-provider SMS gateways (Twilio, Telnyx, regional gateways), AWS S3, Firebase, national background-check webhooks, Google Vertex AI + OpenAI-compatible structured DTO pipelines (`AIUsageHistory`) |
-| **Async & Delivery** | Celery / ARQ + FastAPI `BackgroundTasks`, FastAPI WebSockets, multi-stage Docker builds, Nginx Alpine, Bitbucket Pipelines, AWS ECR |
+The suite unifies dynamic JSON-Schema questionnaires, web and phone reference checks, browser-proctored candidate assessments, branded PDF report generation, Stripe subscription and credit-wallet billing, multi-provider SMS/email orchestration, national background-check webhooks, and deterministic service-oriented Google Vertex AI + OpenAI pipelines for question generation, reference summaries, and sentiment scoring.
 
 ---
 
 ## Role & Team Context
 
-Within a **6–8 member cross-functional Agile product team** shipping continuously across **34+ sprints**, I contributed as a **Full-Stack & AI Integration Engineer** focused on platform runtime architecture, multi-tenant data isolation, candidate assessment flows, and shared UI consistency:
+Within a **6–8 member cross-functional Agile product team** shipping iteratively across **34+ sprints**, I served as **Full-Stack & AI Integration Engineer** with primary ownership of the **AI integration stack** alongside cross-stack contributions to the FastAPI core and React portals:
 
-- **Backend Runtime & Multi-Tenant Architecture:** Designed and maintained modular monolith boundaries across `Core`, `Infrastructure`, `Shared Kernel`, `BuildingBlocks`, `Billing`, and `Common`, implementing automatic SQLAlchemy `do_orm_execute` tenant query filtering, `before_flush` audit/tenant hooks, and `after_commit` domain event dispatch.
-- **Multi-Portal Frontend & Design System:** Built workflows across the three React SPAs—including dynamic RJSF JSON-Schema questionnaire rendering, proctored candidate assessment flows, and third-party ATS report previews—while aligning UI primitives through a shared internal design-system package.
-- **Provider Adapters & Service-Oriented AI:** Integrated provider-agnostic factories for Stripe billing, multi-gateway SMS, S3 storage, and national background-check webhooks, alongside structured Vertex AI and OpenAI-compatible pipelines with metered `AIUsageHistory` token accounting.
+- **AI Integration Stack Ownership:** Designed and built the service-oriented Google Cloud Vertex AI (`google-cloud-aiplatform`) and OpenAI-compatible assessment pipelines—defining structured JSON/DTO output contracts parsed with Pydantic v2 for custom question generation, executive reference summaries, and response sentiment scoring, metered per tenant in `AIUsageHistory` with explicit partial-failure handling so human-authored reference data stays intact on provider errors.
+- **Core Backend & Multi-Portal Collaboration:** Contributed across the FastAPI modular monolith (`Core`, `Infrastructure`, `Shared Kernel`, `BuildingBlocks`, `Billing`, `Common`), SQLAlchemy `do_orm_execute` / `before_flush` / `after_commit` hooks, provider adapter factories (Stripe, multi-gateway SMS, S3, national background-check webhooks), and the three React SPAs—including dynamic RJSF JSON-Schema forms, proctored assessment flows, and shared internal design-system components.
 
 ---
 
 ## Problem & Constraints
 
-Building a commercial recruitment verification and assessment suite for agencies and enterprise hiring teams introduced four distinct architectural constraints:
+Evolving a commercial recruitment verification and assessment suite over 34+ sprints imposed four core architectural constraints:
 
-1. **Enforcing Distinct Security Boundaries Across Three Personas:** Agency recruiters, external candidates/referees, and embedded third-party ATS/recruitment platforms have fundamentally different authentication lifecycles, authorization scopes, and UX footprints. Collapsing them into one monolithic SPA would bloat bundles and blur trust boundaries.
-2. **Guaranteeing Cross-Tenant Isolation Across ~587 Endpoints:** With 119 database migrations and hundreds of handlers evolving over 34+ sprints, relying on manual `WHERE tenant_id = ...` clauses in every query invites accidental cross-tenant leakage.
-3. **Supporting Tenant-Customizable Questionnaires & Proctored Integrity:** Agencies require arbitrary reference and skills questionnaires without engineering deployments, while candidate assessments must enforce timing, media capture, and focus integrity reliably inside standard browsers.
-4. **Coordinating Heterogeneous Third-Party Providers & Metered Billing:** Reference and assessment workflows fan out across Stripe subscriptions/credit wallets, multi-provider SMS gateways, national background-check webhooks, and AI generation services—requiring clean provider isolation and accurate usage metering.
+1. **Distinct Security Boundaries Across Three Personas:** Agency recruiters, external candidates/referees, and embedded third-party ATS/recruitment platforms require incompatible authentication lifecycles, authorization scopes, and bundle profiles. Merging them into one SPA would bloat external candidate loads and blur trust boundaries.
+2. **Default Multi-Tenant Scoping Across ~587 Endpoints:** With ~119 MySQL 8 migrations evolving across four persistence modules (`app`, `identity`, `billing`, `common`), relying on manual `WHERE tenant_id = ...` clauses in every handler invites accidental cross-tenant reads while super-admin and background jobs still need controlled cross-tenant access.
+3. **Tenant-Customizable Questionnaires & Browser Proctoring:** Agencies author custom reference and skills questionnaires without engineering deployments, while candidate assessments must coordinate timers, media capture, and focus monitoring inside standard browsers without treating client-side checks as tamper-proof.
+4. **Metered AI & Heterogeneous Third-Party Providers:** Hiring workflows span Vertex AI / OpenAI inference, Stripe subscriptions and credit wallets, multi-provider SMS gateways (Twilio, Telnyx, regional gateways), AWS S3, and national background-check webhooks—requiring isolated provider factories and per-tenant usage accounting.
 
 ---
 
 ## Architecture & Key Decisions
 
-The backend follows a **Modular Monolith with Shared Kernel** architecture (`Core`, `Infrastructure`, `Shared Kernel`, `BuildingBlocks`, `Billing`, and `Common`) backed by **four logical persistence modules** (`app`, `identity`, `billing`, and `common`) in MySQL 8.
-
-- **Session-Level SQLAlchemy Multi-Tenancy:** Rather than relying on per-endpoint tenant filters, SQLAlchemy `do_orm_execute` event hooks automatically append tenant predicates to ORM queries, `before_flush` hooks stamp tenant ownership and audit metadata on writes, and `after_commit` hooks dispatch domain events only after durable database commits.
-- **Service-Oriented AI Pipelines (Structured DTOs & Metering):** AI features—custom assessment/question generation, executive reference summaries, and response sentiment analysis—run as deterministic, service-oriented request/response pipelines via Google Cloud Vertex AI (`google-cloud-aiplatform`) and an OpenAI-compatible assessment client. Prompts enforce strict JSON/DTO schemas parsed with Pydantic v2, and every call records model and token consumption in `AIUsageHistory` for tenant billing and observability.
-- **Shared Internal Design System & Progressive Frontend Evolution:** Earlier portals standardized on Redux Toolkit + React Query while the newer integration portal adopted Zustand 4 + TanStack React Query 4, all sharing a versioned internal design-system submodule (Tailwind CSS, Radix, and Blueprint primitives) to preserve visual consistency across independent Vite deployments.
-
----
-
-## Multi-Portal Security Boundaries
-
-Splitting the user experience into **three dedicated React SPAs** behind one FastAPI modular monolith isolates authentication mechanisms, bundle sizes, and deployment cadences per persona.
+The backend is a **Modular Monolith with Shared Kernel** backed by **four logical persistence modules** (`app`, `identity`, `billing`, `common`) in MySQL 8 (`aiomysql`/`pymysql`), fronted by three persona-isolated React 18 / Vite SPAs sharing a versioned internal design-system package (Tailwind CSS, Radix, and Blueprint primitives) and deployed via multi-stage Docker images, Nginx Alpine, Bitbucket Pipelines, and AWS ECR.
 
 <figure data-diagram-title="4-App Security Boundary & Provider Adapter Topology">
 <svg viewBox="0 0 820 384" width="820" height="384" role="img" aria-label="4-App Security Boundary and Provider Adapter Topology for Recruitment Reference and Assessment Suite">
@@ -173,26 +153,42 @@ Splitting the user experience into **three dedicated React SPAs** behind one Fas
 <figcaption>Three persona-isolated React portals authenticated over distinct security boundaries into a FastAPI modular monolith with session-level tenant hooks and provider adapter factories.</figcaption>
 </figure>
 
-- **Recruiter / Agency Portal:** Authenticated with standard 4-hour JWT access tokens and 14-day refresh tokens (`PyJWT` + `passlib[bcrypt]`), providing candidate/referee workflow management, drag-and-drop questionnaire and assessment builders, Stripe subscription and credit-wallet administration, and super-admin controls.
-- **Candidate / Referee Portal:** Uses a short-lived **24-hour invitation token exchange** rather than persistent accounts, keeping friction minimal for external referees and applicants while isolating proctored assessment sessions from agency privileges.
-- **External-Platform Integration Portal:** Authenticates embedded third-party ATS/recruitment platform sessions via scoped API-key `Depends()` guards, enabling recruiters to create candidates, dispatch web or phone reference checks, preview branded PDF reports, and sync finalized evaluation packages back into their third-party ATS without leaving their primary workflow.
+### Key Architectural Trade-Offs
+
+| Decision | Rejected Alternative | Trade-Off Accepted |
+| --- | --- | --- |
+| **Service-Oriented Vertex AI / OpenAI DTO Pipelines** | Stateful LangGraph agent loops or streaming chat orchestration | Keeps prompts, structured Pydantic v2 DTO parsing, and `AIUsageHistory` metering deterministic and auditable, accepting synchronous request latency and requiring explicit partial-failure UX states on provider timeouts. |
+| **Session-Level SQLAlchemy `do_orm_execute` Tenancy** | Manual `WHERE tenant_id = ...` predicates in every endpoint | Eliminates repetitive scoping boilerplate across ~587 endpoints, while introducing implicit query behavior that demands narrowly scoped `execution_options(include_all_tenants=True)` bypasses for super-admin queries and explicit tenant hydration in background workers. |
+| **Three Persona-Isolated React SPAs** | Single monolithic SPA serving recruiters, candidates, and embedded ATS users | Isolates trust models (4h JWT + 14d refresh vs. 24h invitation token exchange vs. scoped API-key `Depends()`) and keeps candidate bundles lean, at the cost of multi-app state divergence (Redux Toolkit + React Query 3 on older portals vs. Zustand 4 + TanStack Query 4 on the integration portal) and design-system submodule sync overhead. |
+| **Dynamic JSON-Schema Forms (RJSF + AJV/Zod)** | Hardcoding per-agency React questionnaire components | Enables agencies to author arbitrary reference and evaluation templates without frontend deploys, shifting complexity from compile-time TypeScript types to runtime schema validation, versioning discipline, and response-to-report mapping. |
+| **Modular Monolith Across 4 Persistence Modules** | Splitting into microservices early in the product lifecycle | Accelerated 34+ sprints of schema and feature evolution (~119 migrations) in one FastAPI deployable while leaving clear future extraction seams for heavy PDF report rendering, async AI synthesis, and high-volume SMS dispatch. |
 
 ---
 
-## Assessment Integrity & Provider Adapters
+## Service-Oriented AI Stack & Provider Adapters
 
-Two specialized subsystems carry the highest operational complexity across the suite:
+AI features and external integrations sit behind explicit service contracts and adapter factories rather than leaking vendor SDKs into domain routes:
 
-- **Dynamic JSON-Schema Forms & Proctored Assessment Engine:** Tenant-defined reference and evaluation questionnaires render dynamically from JSON Schema via **RJSF (React JSON Schema Form)** and AJV/Zod validation, eliminating per-client form deployments. Candidate assessments layer a browser-based integrity engine combining countdown timers, sequenced add-on modules, timed typing tests, fullscreen enforcement, webcam/screen capture, digital signatures, and focus/mouse-activity telemetry—paired with server-side timing validation so client-side checks are reinforced on submission.
-- **Provider-Agnostic Adapter Factories:** External dependencies sit behind clean factory abstractions:
-  - **Stripe Billing Engine:** Manages recurring tenant subscriptions, metered credit wallets, promotional codes, and idempotent Stripe webhook reconciliation.
-  - **Multi-Provider SMS & Communications:** Routes candidate and referee reminders across Twilio, Telnyx, and regional SMS gateways alongside email and Firebase notifications.
-  - **Background Checks & Storage:** Coordinates asynchronous national background-check provider requests and webhook callbacks while storing branded PDF reports and proctoring artifacts in AWS S3.
+- **Structured Vertex AI & OpenAI Pipelines:** Custom assessment question generation, executive reference summaries, and candidate/referee sentiment analysis execute as deterministic request/response pipelines through Google Cloud Vertex AI and an OpenAI-compatible client. Prompts enforce structured JSON/DTO outputs parsed via Pydantic v2, log model and token usage in `AIUsageHistory` for tenant billing and observability, and degrade cleanly to partial-failure states so human-authored reference submissions remain preserved if an upstream model times out.
+- **Billing, Communications & Verification Adapters:** A payment-gateway adapter manages recurring tenant subscriptions, metered credit wallets, promotional codes, and Stripe webhook processing; a communications factory routes reminders across Twilio, Telnyx, regional SMS gateways, email, and Firebase; and asynchronous national background-check webhooks persist verification artifacts alongside branded PDF reports in AWS S3.
+
+---
+
+## Multi-Portal Security & Proctored Assessment Flows
+
+- **Persona-Isolated Authentication:** The **Recruiter/Agency SPA** uses 4-hour JWT access tokens and 14-day refresh tokens (`PyJWT` + `passlib[bcrypt]`, silent refresh via `axios-auth-refresh`); the **Candidate/Referee SPA** exchanges short-lived **24-hour invitation tokens** so external participants never manage persistent accounts; and the **External Integration SPA** authenticates embedded third-party ATS sessions through scoped API-key `Depends()` guards for candidate creation, reference dispatch, and branded PDF report sync.
+- **Browser-Based Assessment Integrity:** Candidate assessments combine countdown timers, sequenced add-on modules, timed typing tests, digital signatures, and lifecycle-sensitive browser hooks (`useFullscreen`, `useWebcamPermission`, `useAssessmentTabGuard`, `useOutsideMouseTracker`) for fullscreen, webcam/screen capture, and focus telemetry. Submissions transmit structured timing and monitoring metadata alongside responses so client-side controls act as a deterrent reinforced by server-side state and timing records rather than a tamper-proof boundary.
 
 ---
 
 ## Outcomes & Engineering Impact
 
-- **Sustained Multi-Sprint Architecture Evolution:** Scaled smoothly across **34+ Agile sprints**, **~587 API endpoints**, and **~119 Alembic migrations** spanning 4 persistence modules and 4 coordinated applications.
-- **Zero Cross-Tenant Query Leakage:** Automatic SQLAlchemy `do_orm_execute` filtering, `before_flush` auditing, and persona-isolated authentication models enforced strict tenant and portal boundaries by default.
-- **Reusable Multi-Portal Foundation & Metered AI:** A shared internal design system kept three specialized React SPAs visually cohesive, while provider adapter factories and `AIUsageHistory` token accounting enabled transparent usage metering across Stripe billing, multi-SMS outreach, and Vertex AI / OpenAI pipelines.
+- **Sustained Multi-Sprint Architecture Evolution:** Sustained **34+ Agile sprints** of schema and feature delivery (~587 API endpoints and ~119 Alembic migrations) across 4 persistence modules and 4 coordinated applications.
+- **Default-Scoped Multi-Tenant Persistence:** Automatic SQLAlchemy `do_orm_execute` filters, `before_flush` tenant/audit stamping, and `after_commit` event dispatch removed manual per-query `tenant_id` boilerplate across hundreds of endpoints while keeping super-admin bypasses explicit.
+- **Metered AI & Reusable Multi-Portal Foundation:** Deterministic Vertex AI / OpenAI DTO pipelines with `AIUsageHistory` token accounting and Stripe credit wallets delivered per-tenant usage metering, while a shared internal design system kept three specialized React SPAs visually cohesive.
+
+### Trade-Offs, Limitations & What I'd Do Differently
+
+- **Moving Heavy AI Synthesis & PDF Rendering Off Synchronous HTTP:** Synchronous Vertex AI / OpenAI calls keep request/response flows simple, but tie up API workers during model latency spikes. Offloading executive reference summaries, batch question generation, and branded PDF generation onto durable async queues (Celery/ARQ) with explicit job-status polling and partial-failure UI states would improve tail latency and resilience.
+- **Explicit Webhook Idempotency & Replay Persistence:** External billing and background-check callbacks should persist processed event IDs with explicit idempotency keys and bounded retry policies in the database so duplicate deliveries or transient downstream failures never double-charge wallets or corrupt verification state.
+- **Unifying Multi-SPA Contracts & Proctoring State Machines:** Across three React portals running different client-state stacks (Redux Toolkit + React Query 3 vs. Zustand 4 + TanStack Query 4), generating a shared OpenAPI TypeScript client would eliminate duplicated HTTP wrappers. Similarly, modeling proctored assessment steps as an explicit resumable state machine backed by server-side checkpoints would better handle browser permission denials, tab refreshes, and intermittent media upload failures.

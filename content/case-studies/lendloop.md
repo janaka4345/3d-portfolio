@@ -1,11 +1,11 @@
 ---
 slug: "lendloop"
 title: "LendLoop"
-tagline: "Domain-sliced neighborhood tool-lending platform with Convex-authoritative RBAC, EXIF-stripping image BFF, zero-trust n8n automation, and AWS digest-promoted CD."
-summary: "A production-grade neighborhood tool-lending board built with Next.js, Convex, Clerk, n8n, and AWS ECS Express Mode—enforcing 5 ESLint-isolated vertical slices, atomic UTC loan conflict auto-decline, bidirectional signed webhook automation, and 135 automated tests."
+tagline: "Domain-sliced neighborhood tool-lending platform with ESLint-enforced seams, EXIF-stripping image BFF, and digest-promoted AWS delivery."
+summary: "Solo-engineered full-stack tool-lending platform built with Next.js 16, Convex, Clerk, n8n, and AWS ECS Express Mode—enforcing 5 ESLint-isolated backend slices, atomic UTC loan conflict resolution, bidirectional signed webhooks, and 153 automated tests."
 domain: "Community Sharing & Full-Stack Automation"
 role: "Lead Full-Stack Engineer"
-teamContext: "Solo Engineer (End-to-End Architecture, Backend, Frontend, Automation, Security & AWS CI/CD)"
+teamContext: "Solo Engineer (Architecture, Backend, Frontend, Automation, Security & AWS CD)"
 timeframe: "2026"
 order: 2
 featured: true
@@ -32,7 +32,7 @@ skills:
   - "Clean Architecture"
 highlights:
   - label: "Automated Tests"
-    value: "135 tests (≥80% domain)"
+    value: "153 tests (≥80% domain)"
   - label: "Architecture"
     value: "5 slices · ESLint seams"
   - label: "Cloud Delivery"
@@ -44,47 +44,37 @@ repoUrl: "https://github.com/janaka4345/lendloop"
 
 ## Executive Summary
 
-**LendLoop** enables neighbors to list tools with sanitized photos, coordinate conflict-free loans over UTC calendar dates, and receive automated transactional notifications and daily overdue reminders—while keeping public discovery completely free of lender personally identifiable information (PII).
+**LendLoop** is a neighborhood tool-lending platform where lenders publish sanitized tool photos, borrowers book non-overlapping UTC date windows, and transactional notifications and daily overdue reminders run through external n8n workflows—without exposing lender personally identifiable information (PII) on public discovery routes.
 
-What looks on the surface like a community CRUD application is actually a set of non-trivial distributed-systems, security, and operational challenges: zero-PII public discovery and EXIF/GPS image hygiene, atomic conflict resolution for concurrent loan requests, zero-staleness server-authoritative RBAC, zero-trust bidirectional webhook automation, and build-once `@sha256:` container promotion across four AWS environments.
-
-| Dimension | Implementation Highlights |
-| --- | --- |
-| **Core Stack** | Next.js 16 (App Router, standalone), React 19, TypeScript 6, Tailwind CSS v4, Convex, Clerk, n8n, Sharp, Sentry |
-| **Architecture** | 5 vertical domain slices (`listings`, `lending`, `users`, `automation`, `audit`) + zero-dependency pure domain core (`src/domain/`), mechanically enforced via ESLint |
-| **Data & Governance** | 6 indexed Convex tables + full-text search index + atomic non-PII `Audit Log` + 3 bounded-batch retention crons + token-bucket rate limiting (`@convex-dev/rate-limiter`) |
-| **Security Posture** | Convex-authoritative RBAC, EXIF/GPS-stripping WebP BFF, 60s HS256 JWT + `bodySha256` webhooks, constant-time token verification with zero-downtime rotation, runtime-derived CSP, non-root read-only container (`USER 10001`) |
-| **Cloud & CI/CD** | 4-environment (`dev → qa → staging → prod`) build-once pipeline on Amazon ECR + Amazon ECS Express Mode (`ap-southeast-2`), 3 least-privilege GitHub OIDC IAM roles, Grype CVE scan, Gitleaks, `@sha256:` digest promotion & rollback |
-| **Verification** | 135 automated tests across Vitest unit (≥80% pure domain coverage gate), `convex-test` RBAC & lifecycle matrix, and Playwright E2E (including live signed `n8n → Mailpit` delivery and authenticated golden-path flows) |
+The core engineering focus was eliminating common failure modes in consumer full-stack apps: leaking home GPS coordinates in smartphone photo uploads, losing role revocations behind stale JWT claims, racing concurrent loan approvals, baking environment variables into Docker images, and shipping brittle webhook integrations without cryptographic verification or idempotency.
 
 ---
 
 ## Role & Team Context
 
-I designed, built, and shipped LendLoop end-to-end as **Lead Full-Stack Engineer**, owning:
+I designed, implemented, and deployed LendLoop end-to-end as **Solo Engineer**:
 
-- **Domain & Modular Architecture:** Defined the ubiquitous domain model (`Listing`, `Loan`, `User`, `Automation Activity`, `Audit Log`), the zero-dependency pure TypeScript domain core (`src/domain/`), and the ESLint-enforced cross-slice seam boundaries.
-- **Backend, RBAC & Data Governance:** Implemented the 6 indexed Convex tables, centralized server-side authorization guards, dual-path Clerk synchronization (authenticated shell sync + Svix webhooks), anti-IDOR image upload ledger, and bounded-batch retention crons.
-- **Frontend & Security Hardening:** Built the four distinct user surfaces (Public Discovery Board, Authenticated Borrower/Lender Workbench, 4-Tab Admin Governance Panel, and Live Automation Activity Timeline) alongside the `sharp` BFF image sanitizer and runtime-derived CSP middleware.
-- **Automation & AWS Delivery:** Authored 3 secret-free n8n workflows with bidirectional cryptographic verification, automated Docker Compose local/CI bootstrapping, and the 4-environment Amazon ECR + ECS Express Mode `@sha256:` digest-promotion pipeline.
+- **Modular Monolith & Pure Domain Core:** Modeled five vertical slices (`listings`, `lending`, `users`, `automation`, `audit`) around a zero-dependency TypeScript domain core (`src/domain/`) with ESLint rules enforcing slice boundaries and runtime-only config.
+- **Backend, RBAC & Storage Pipeline:** Built the 6-table Convex schema, server-authoritative RBAC guards, dual-path Clerk identity sync, `sharp` EXIF-stripping BFF upload route, anti-IDOR upload ledger, and bounded-batch retention crons.
+- **Automation & AWS Delivery:** Built 3 secret-free n8n workflows with bidirectional cryptographic verification, automated Docker Compose local/CI bootstrapping, and a 4-environment Amazon ECR + ECS Express Mode `@sha256:` digest-promotion pipeline backed by 153 automated tests.
 
 ---
 
 ## Problem & Constraints
 
-Building a trustworthy neighborhood sharing platform surfaced five strict engineering and security constraints:
+Five concrete constraints shaped the architecture:
 
-1. **Zero-PII Public Discovery & Image Hygiene:** Smartphone photos leak home GPS coordinates in EXIF metadata, and untrusted uploads introduce SVG XSS and decompression-bomb risks. Meanwhile, the unauthenticated public board must expose zero lender personal details or raw storage identifiers.
-2. **Conflict-Free Concurrent Scheduling:** Multiple borrowers can request overlapping date ranges on the same tool; approvals must resolve conflicts atomically across UTC calendar dates without race conditions or timezone off-by-one bugs.
-3. **Zero-Staleness Server-Authoritative RBAC:** Storing roles in Clerk JWT custom claims introduces up to 60 seconds of revocation lag and bloats session cookies, while relying solely on webhooks breaks tunnel-free local development and CI.
-4. **Zero-Trust External Automation:** Outbound lifecycle notifications and daily overdue reminders must resist spoofing, payload tampering, replay attacks, and duplicate email sends—without silent batch failures or leaked credentials in exported n8n JSONs.
-5. **Build-Once, Digest-Promoted Delivery:** Baking `NEXT_PUBLIC_*` environment variables at build time breaks artifact immutability. The exact container image scanned in CI had to run byte-for-byte unchanged across `dev`, `qa`, `staging`, and `prod` with instant zero-rebuild rollback.
+1. **Zero-PII Public Discovery & Untrusted Image Uploads:** Smartphone photos embed home GPS coordinates in EXIF metadata, while direct uploads expose the app to SVG XSS and decompression bombs. Unauthenticated discovery routes had to strip all lender PII and raw storage IDs.
+2. **Concurrent Loan Booking Races:** Multiple borrowers can request overlapping date windows on the same listing. Approval needed atomic conflict resolution over canonical UTC `YYYY-MM-DD` dates with no timezone off-by-one bugs.
+3. **Zero-Staleness RBAC & Auth Hydration Races:** Putting roles in Clerk JWT custom claims introduces up to 60 seconds of revocation lag. Worse, client components firing Convex queries during the brief window between Clerk sign-in and `syncCurrentUser` completion throw `UNAUTHENTICATED` errors unless query execution is gated on the synced user record.
+4. **Zero-Trust External Automation:** Outbound lifecycle notifications and inbound overdue reminder jobs needed protection against spoofing, payload tampering, replay, and duplicate sends—while keeping exported n8n workflow JSONs free of secrets.
+5. **Build-Once Artifact Immutability:** Baking `NEXT_PUBLIC_*` variables at build time breaks artifact parity across environments. The exact container digest scanned in CI had to promote byte-for-byte across `dev`, `qa`, `staging`, and `prod`.
 
 ---
 
 ## Architecture & Key Decisions
 
-LendLoop separates capabilities across four surfaces backed by surface-specific allow-listed DTOs, organized as a **domain-sliced modular monolith** across five vertical slices (`listings`, `lending`, `users`, `automation`, `audit`) around a zero-dependency pure domain core (`src/domain/`).
+LendLoop runs as a **domain-sliced modular monolith** across five backend slices (`listings`, `lending`, `users`, `automation`, `audit`) sharing a zero-dependency domain core (`src/domain/`). Every client surface—public board, authenticated workbench, 4-tab admin governance panel, and automation activity timeline—reads through surface-specific allow-listed DTOs.
 
 <figure data-diagram-title="LendLoop System Architecture & Bounded Monolith">
 <svg viewBox="0 0 820 350" width="820" height="350" role="img" aria-label="LendLoop system architecture connecting Next.js standalone container, Clerk auth, Convex backend, n8n automation, SMTP, and Sentry">
@@ -109,7 +99,7 @@ LendLoop separates capabilities across four surfaces backed by surface-specific 
   <rect x="210" y="246" width="184" height="72" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1.5" />
   <text x="302" y="272" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">Clerk Auth</text>
   <text x="302" y="289" text-anchor="middle" fill="#94A3B8" font-size="9.5">JWT Sessions + Svix Webhooks</text>
-  <text x="302" y="304" text-anchor="middle" fill="#64748B" font-size="9">/webhooks/clerk (user.deleted)</text>
+  <text x="302" y="304" text-anchor="middle" fill="#64748B" font-size="9">/webhooks/clerk (updated/deleted)</text>
   <rect x="438" y="96" width="166" height="148" rx="10" fill="#111827" stroke="#38BDF8" stroke-width="1.5" />
   <text x="521" y="122" text-anchor="middle" fill="#38BDF8" font-size="12" font-weight="700">Convex Backend</text>
   <text x="521" y="142" text-anchor="middle" fill="#F1F5F9" font-size="10">5 Domain Slices</text>
@@ -148,34 +138,32 @@ LendLoop separates capabilities across four surfaces backed by surface-specific 
 <figcaption>Domain-sliced modular monolith spanning Next.js standalone BFF, Clerk identity, Convex authoritative backend, and bidirectional zero-trust n8n automation.</figcaption>
 </figure>
 
-### Lint-Enforced Modular Boundaries
+### Lint-Enforced Architectural Invariants
 
-Rather than relying on code-review vigilance to prevent architectural drift, `eslint.config.mjs` mechanically enforces three invariants on every commit and CI run:
+Instead of relying on code review to catch boundary erosion, `eslint.config.mjs` enforces three rules in CI:
 
-1. **Cross-Slice Seam Isolation:** Each backend slice (`convex/<slice>/**`) is blocked via `no-restricted-imports` from importing internal files of any other slice—only explicit `seam.ts` or `index.ts` entry points are permitted.
-2. **Pure Domain Isolation:** `src/domain/**` is restricted to intra-domain imports only—zero React, Next.js, Convex, or npm imports. The exact same `Loan` state machine and UTC overlap math execute identically in browser forms, Convex mutations, and fast unit tests.
-3. **Zero Build-Time Env Baking:** `no-restricted-syntax` bans every `process.env.NEXT_PUBLIC_*` access across `src/**`, guaranteeing build-once container portability.
+1. **Cross-Slice Seams:** `convex/<slice>/**` cannot import internal modules from another slice (`no-restricted-imports`); cross-slice calls must pass through explicit `seam.ts` or `index.ts` entry points.
+2. **Pure Domain Core:** `src/domain/**` may only import intra-domain files—zero React, Next.js, Convex, or npm dependencies—so the exact same `Loan` state machine and UTC date math run in browser forms, Convex mutations, and unit tests.
+3. **Runtime-Only Config:** `no-restricted-syntax` bans both dot and bracket `process.env.NEXT_PUBLIC_*` access across `src/**`, preventing build-time environment baking.
 
-### Architecture Decision Records (ADRs 0001–0006)
+### Key Architectural Trade-Offs (ADRs 0001–0006)
 
-Every major architectural decision is documented with explicit context and accepted trade-offs in the repository's `docs/adr/` directory:
-
-| ADR | Decision | Key Trade-Off Accepted |
+| Decision (ADR) | Rejected Alternative | Trade-Off Accepted |
 | --- | --- | --- |
-| **[ADR-0001](https://github.com/janaka4345/lendloop/blob/main/docs/adr/0001-modular-monolith-and-convex-seams.md)** | 5-slice modular monolith + zero-dependency `src/domain/` enforced by ESLint | Slight upfront boilerplate for `seam.ts` files in exchange for mechanical decoupling and shared client/server logic |
-| **[ADR-0002](https://github.com/janaka4345/lendloop/blob/main/docs/adr/0002-convex-authoritative-rbac-and-dual-path-clerk-sync.md)** | Convex-authoritative RBAC + login shell sync + Svix webhooks | One extra lightweight `users` lookup per mutation in exchange for zero-staleness revocations and tunnel-free local dev |
-| **[ADR-0003](https://github.com/janaka4345/lendloop/blob/main/docs/adr/0003-sanitized-convex-storage-image-pipeline.md)** | Client resize + Next.js `sharp` BFF + Convex `_storage` behind an adapter seam | Upload traffic transits the Next.js container (bounded by 5 MB cap & rate limits) in exchange for guaranteed EXIF/GPS/SVG sanitization |
-| **[ADR-0004](https://github.com/janaka4345/lendloop/blob/main/docs/adr/0004-bidirectional-n8n-jwt-and-service-token-contract.md)** | 60s HS256 JWT + `bodySha256` outbound; constant-time rotating token + idempotency inbound | Shared symmetric secrets require coordinated rotation (mitigated by `PREVIOUS` dual-token window) vs. heavier JWKS/mTLS setup |
-| **[ADR-0005](https://github.com/janaka4345/lendloop/blob/main/docs/adr/0005-build-once-container-and-runtime-config.md)** | Zero `NEXT_PUBLIC_*` baking; `force-dynamic` `RootLayout` + `GET /api/config` + runtime CSP | Opts out of static HTML caching on the root shell in exchange for true build-once `@sha256:` portability across all environments |
-| **[ADR-0006](https://github.com/janaka4345/lendloop/blob/main/docs/adr/0006-lean-ecr-app-runner-digest-promotion.md)** | Single-account ECR + managed container runtime (migrated to ECS Express Mode) with OIDC & SSM | Single-account isolation and runbook-driven AWS setup rather than multi-account Terraform/CDK to keep evaluation-scale cost near zero |
+| **5-slice modular monolith + pure `src/domain/`** ([ADR-0001](https://github.com/janaka4345/lendloop/blob/main/docs/adr/0001-modular-monolith-and-convex-seams.md)) | Microservices per domain | Avoided distributed transactions across `listings`, `lending`, and `audit` at neighborhood scale; accepted small `seam.ts` boilerplate for lint-enforced decoupling. |
+| **Convex-authoritative RBAC + dual-path Clerk sync** ([ADR-0002](https://github.com/janaka4345/lendloop/blob/main/docs/adr/0002-convex-authoritative-rbac-and-dual-path-clerk-sync.md)) | Roles in Clerk JWT custom claims | Accepted one indexed `users` lookup per mutation in exchange for immediate revocations, smaller cookies, and tunnel-free dev/CI via `syncCurrentUser`. |
+| **Next.js `sharp` BFF sanitizer + `unoptimized: true`** ([ADR-0003](https://github.com/janaka4345/lendloop/blob/main/docs/adr/0003-sanitized-convex-storage-image-pipeline.md)) | Direct browser-to-storage uploads | Upload bytes transit the Next.js container (bounded to 5 MB, `sharp.cache(false)`, `concurrency(1)`, `limitInputPixels: 40_000_000` for 0.5 GB containers) to guarantee EXIF/GPS stripping and SVG rejection. Disabling `next/image` optimization avoids build-time `remotePatterns` baking. |
+| **60s HS256 JWT + rotating service token** ([ADR-0004](https://github.com/janaka4345/lendloop/blob/main/docs/adr/0004-bidirectional-n8n-jwt-and-service-token-contract.md)) | Asymmetric RS256 JWKS / mTLS | Constrained by n8n Cloud Starter runtime limits; accepted shared symmetric secrets mitigated by `N8N_SERVICE_TOKEN_PREVIOUS` dual-token rotation windows. |
+| **`force-dynamic` `RootLayout` + `/api/config` + runtime CSP** ([ADR-0005](https://github.com/janaka4345/lendloop/blob/main/docs/adr/0005-build-once-container-and-runtime-config.md)) | Static shell HTML caching | Gave up static root shell caching so one `@sha256:` image runs unchanged across all 4 environments with per-request CSP headers. |
+| **Single-account ECR + ECS Express Mode via OIDC** ([ADR-0006](https://github.com/janaka4345/lendloop/blob/main/docs/adr/0006-lean-ecr-app-runner-digest-promotion.md)) | Multi-account Terraform/CDK | Chose single-account runbook provisioning to keep evaluation-scale cost near zero; later migrated from App Runner's sunset to ECS Express Mode (`ap-southeast-2`) via `scripts/deploy-ecs-express.mjs`. |
 
 ---
 
 ## Data Model, Security & Bidirectional Automation
 
-### 6 Indexed Convex Tables & Pure `Loan` State Machine
+### Atomic `Loan` State Machine & RBAC
 
-All authoritative state lives in 6 indexed Convex tables (`users`, `listings`, `listingImageUploads`, `loans`, `automationActivities`, `auditLogs`), paired with canonical UTC `YYYY-MM-DD` date arithmetic (`src/domain/dates.ts`) and an explicit `Loan` state machine (`src/domain/loan.ts`).
+Authoritative state lives in 6 indexed Convex tables (`users`, `listings`, `listingImageUploads`, `loans`, `automationActivities`, `auditLogs`), paired with UTC `YYYY-MM-DD` arithmetic (`src/domain/dates.ts`) and an explicit state machine (`src/domain/loan.ts`).
 
 <figure data-diagram-title="Pure Loan State Machine & Atomic Overlap Auto-Decline">
 <svg viewBox="0 0 820 270" width="820" height="270" role="img" aria-label="LendLoop pure Loan state machine showing transitions from pending to approved, declined, cancelled, and returned">
@@ -201,7 +189,7 @@ All authoritative state lives in 6 indexed Convex tables (`users`, `listings`, `
   <text x="444" y="122" text-anchor="middle" fill="#F1F5F9" font-size="12" font-weight="700">approved</text>
   <text x="444" y="140" text-anchor="middle" fill="#BAE6FD" font-size="9.5">Active UTC Window</text>
   <line x1="516" y1="126" x2="624" y2="126" stroke="#10B981" stroke-width="1.6" marker-end="url(#ll-arrow-em)" />
-  <text x="570" y="114" text-anchor="middle" fill="#A7F3D0" font-size="9.5">Lender marks</text>
+  <text x="570" y="114" text-anchor="middle" fill="#A7F3D0" font-size="9">Lender marks returned</text>
   <rect x="630" y="96" width="144" height="60" rx="8" fill="#064E3B" stroke="#10B981" stroke-width="1.5" />
   <text x="702" y="122" text-anchor="middle" fill="#ECFDF5" font-size="12" font-weight="700">returned</text>
   <text x="702" y="140" text-anchor="middle" fill="#A7F3D0" font-size="9.5">Terminal · Immutable</text>
@@ -224,12 +212,11 @@ All authoritative state lives in 6 indexed Convex tables (`users`, `listings`, `
 <figcaption>Canonical Loan lifecycle: approving a pending loan atomically auto-declines all overlapping pending requests and schedules notifications in one ACID transaction.</figcaption>
 </figure>
 
-When a lender approves a `pending` loan inside a single Convex ACID transaction, the mutation verifies no already-`approved` loan overlaps `[startDate, endDate]`, transitions the target loan to `approved`, and atomically transitions all overlapping `pending` requests for that listing to `declined`—scheduling `loan_declined` notifications and writing matching `auditLogs` entries in the same commit.
+Approving a `pending` loan runs inside a single Convex ACID transaction: it confirms no `approved` loan overlaps `[startDate, endDate]`, transitions the target loan to `approved`, auto-declines every overlapping `pending` request on that listing, inserts `automationActivities` outbox rows, and appends non-PII `auditLogs` in the same commit.
 
-### Convex-Authoritative RBAC & Two-Tier Sanitized Image Pipeline
+Authorization relies on centralized Convex guards (`requireIdentity`, `requireRole("admin")`, `requireListingLender`, `requireLoanParticipant`). To eliminate the Clerk-to-Convex hydration race during login, authenticated client queries gate on the synced `User` record (`auth-query-gating.test.ts` covers all 18 state combinations), while Svix-verified `POST /webhooks/clerk` handles `user.updated` and GDPR-friendly `user.deleted` tombstones (`displayName: "Deleted User"`, photo cleanup, pending loan cancellation).
 
-- **Zero-Staleness RBAC & Dual-Path Clerk Sync:** `role` (`user` | `admin`) and `trustedLender` live exclusively in Convex `users`, enforced through centralized guards (`requireIdentity`, `requireRole("admin")`, `requireListingLender`, `requireLoanParticipant`). `syncCurrentUser` provisions identity idempotently from verified JWTs on login (zero tunnels needed in dev/CI), while Svix-verified `POST /webhooks/clerk` handles `user.updated` and GDPR-friendly `user.deleted` tombstones (`displayName: "Deleted User"`, photo deletion, pending loan cancellation).
-- **EXIF/GPS-Stripping BFF & Anti-IDOR Storage Seam:** Client `OffscreenCanvas` pre-resizing feeds Clerk-authenticated `POST /api/uploads/listing-image` (5 MB max, raster-only JPEG/PNG/WebP, SVG rejected, `sharp` defensive decode with `limitInputPixels: 40_000_000` re-encoding to WebP and stripping all EXIF/GPS/XMP). Every upload is tracked in `listingImageUploads` under `@convex-dev/rate-limiter` (10 uploads/min, max 10 pending) so mutations verify uploader ownership before attaching and an hourly cron (`:15 UTC`) purges abandoned blobs after 2 hours.
+Every uploaded photo passes client `OffscreenCanvas` resizing and the Clerk-authenticated `POST /api/uploads/listing-image` BFF, which re-encodes to WebP (max 1600×1600, q82) while stripping EXIF/GPS/XMP. `listingImageUploads` enforces `@convex-dev/rate-limiter` token buckets (10 uploads/min, max 10 pending per user) and verifies uploader ownership before attaching blobs; an hourly cron (`:15 UTC`) purges orphaned uploads after 2 hours alongside daily 90-day automation and 365-day audit retention crons.
 
 ### Zero-Trust Bidirectional n8n Automation
 
@@ -278,7 +265,7 @@ When a lender approves a `pending` loan inside a single Convex ACID transaction,
   <line x1="176" y1="207" x2="206" y2="207" stroke="#64748B" stroke-width="1.5" marker-end="url(#ll-arrow-3)" />
 
   <rect x="212" y="176" width="166" height="62" rx="8" fill="#1E293B" stroke="#38BDF8" />
-  <text x="295" y="201" text-anchor="middle" fill="#F1F5F9" font-size="10.5" font-weight="600">GET /overdue-loans</text>
+  <text x="295" y="201" text-anchor="middle" fill="#F1F5F9" font-size="10" font-weight="600">GET /api/n8n/overdue-loans</text>
   <text x="295" y="218" text-anchor="middle" fill="#BAE6FD" font-size="9">Cursor Batches of 100</text>
 
   <line x1="378" y1="207" x2="412" y2="207" stroke="#64748B" stroke-width="1.5" marker-end="url(#ll-arrow-3)" />
@@ -290,29 +277,32 @@ When a lender approves a `pending` loan inside a single Convex ACID transaction,
   <line x1="592" y1="207" x2="622" y2="207" stroke="#64748B" stroke-width="1.5" marker-end="url(#ll-arrow-3)" />
 
   <rect x="628" y="176" width="160" height="62" rx="8" fill="#0C4A6E" stroke="#38BDF8" />
-  <text x="708" y="201" text-anchor="middle" fill="#F1F5F9" font-size="10.5" font-weight="600">POST /ack Write-Back</text>
+  <text x="708" y="201" text-anchor="middle" fill="#F1F5F9" font-size="10" font-weight="600">POST /overdue-reminders/ack</text>
   <text x="708" y="218" text-anchor="middle" fill="#BAE6FD" font-size="9">X-Idempotency-Key</text>
 </svg>
 <figcaption>Bidirectional n8n contract: Convex outbox signs 60s HS256 JWT + bodySha256 outbound, while scheduled overdue reminders authenticate with constant-time rotating tokens and daily idempotency keys inbound.</figcaption>
 </figure>
 
-- **Workflow 1 (`01-loan-notification.json`):** Mutations insert a `pending` row in `automationActivities` (serving as transactional outbox, idempotency ledger, and live UI timeline). The scheduled Convex action signs a 60-second HS256 JWT (`iss`, `aud`, `jti`, `bodySha256`) via Web Crypto; n8n verifies the JWT, recomputes SHA-256 over the raw body, deduplicates on `jti`, delivers SMTP, and responds synchronously while Convex retries transient errors up to 3 times with ±20% jitter.
-- **Workflow 2 (`02-overdue-reminders.json`):** Authenticates via constant-time `crypto.subtle.verify` on `X-N8N-Service-Token` (supporting `N8N_SERVICE_TOKEN_PREVIOUS` for zero-downtime rotation), paginates overdue loans in batches of 100, isolates per-recipient failures with `retryOnFail` + `continueErrorOutput`, and acknowledges with `X-Idempotency-Key: overdue_reminder:<loanId>:<YYYY-MM-DD>`.
-- **Workflow 3 (`03-error-handler.json`) & Automated Bootstrapping:** Captures failures from Workflows 1 & 2 into zero-PII ops alerts. Exported JSONs contain `__REPLACE_ON_IMPORT__` placeholders gated by `pnpm check:workflows`, while `n8n/init/bootstrap.mjs` automatically provisions encrypted credentials and activates workflows in Docker Compose for local dev and CI.
+- **Outbound (`01-loan-notification.json`):** A scheduled Convex action signs a 60-second HS256 JWT (`iss`, `aud`, `jti`, `bodySha256`) via Web Crypto. n8n verifies the token, recomputes SHA-256 over the raw body, deduplicates on `jti`, sends SMTP, and returns synchronously; Convex retries transient errors up to 3 times with ±20% jitter.
+- **Inbound (`02-overdue-reminders.json`):** Authenticates via constant-time `crypto.subtle.verify` on `X-N8N-Service-Token` (accepting `N8N_SERVICE_TOKEN_PREVIOUS` during rotation), paginates `/api/n8n/overdue-loans` in batches of 100, isolates per-recipient SMTP errors via `retryOnFail` + `continueErrorOutput`, and acknowledges via `X-Idempotency-Key: overdue_reminder:<loanId>:<YYYY-MM-DD>`.
+- **Ops & Secret Hygiene (`03-error-handler.json`):** Routes WF1/WF2 failures into zero-PII alerts. Exported workflow JSONs use `__REPLACE_ON_IMPORT__` placeholders enforced by `pnpm check:workflows`, while `n8n/init/bootstrap.mjs` provisions local/CI credentials automatically in Docker Compose.
 
 ---
 
-## Build-Once AWS Delivery & Testing Strategy
+## Build-Once AWS Delivery & Hardening
 
-- **Build-Once Hardened Container:** `RootLayout` (`force-dynamic`) validates server `process.env` and serves safe public settings via `GET /api/config` (`Cache-Control: no-store`), while middleware derives per-request CSP headers dynamically. The multi-stage digest-pinned `node:22-alpine` image runs as non-root `USER 10001` on a read-only root filesystem (`cap_drop: [ALL]`, `no-new-privileges:true`) with `/healthz` and `/readyz` probes.
-- **4-Environment `@sha256:` Digest Promotion:** Three least-privilege GitHub OIDC IAM roles build once, scan with Grype (`critical`, `only-fixed`), push to immutable Amazon ECR (`ap-southeast-2`), and promote the exact `@sha256:` digest sequentially across `dev → qa → staging → prod` on **Amazon ECS Express Mode** (adapted seamlessly from AWS App Runner's sunset) with zero-rebuild rollback, SSM `SecureString` secrets, and USD 1 AWS Budgets guardrails.
-- **Data Minimization & Retention:** Surface-specific DTOs keep PII off public surfaces, Sentry (`sendDefaultPii: false`) scrubs headers/tokens/emails, and 3 bounded-batch Convex crons enforce 2-hour pending upload cleanup, 90-day terminal automation activity pruning, and 365-day audit log retention.
+The digest-pinned `node:22-alpine` container strips `npm`, `yarn`, and `corepack`, runs as non-root `USER 10001` on a read-only root filesystem (`cap_drop: [ALL]`, `no-new-privileges:true`), and exposes `/healthz` and `/readyz` probes. Three least-privilege GitHub OIDC IAM roles build once, scan with Grype (`critical`, `only-fixed`), push to immutable Amazon ECR (`ap-southeast-2`), and promote the exact `@sha256:` digest sequentially across `dev → qa → staging → prod` on **Amazon ECS Express Mode** with SSM `SecureString` secrets and an account-level billing alert. Sentry runs with `sendDefaultPii: false` and explicit header/email scrubbing.
 
 ---
 
 ## Outcomes & Engineering Impact
 
-- **135 Automated Tests Across 3 Verification Layers:** Unified behind `pnpm check` and secret-free PR CI—combining Vitest unit tests (`≥80%` pure domain line/branch coverage gate on `src/domain/`), a comprehensive `convex-test` negative-case RBAC & lifecycle matrix, and Playwright E2E suites covering live signed `n8n → Mailpit` email delivery and authenticated golden-path flows.
-- **Mechanically Enforced Architecture & Supply-Chain Hygiene:** ESLint rules prevent cross-slice imports, domain-core framework leaks, and `NEXT_PUBLIC_*` env baking on every commit, paired with Gitleaks, `pnpm audit`, Grype CVE scanning, and `pnpm check:workflows`.
-- **Byte-for-Byte Environment Parity:** Eliminating build-time env baking guarantees that the exact container digest verified in CI and `qa` promotes unchanged to `prod` with minutes-level zero-rebuild rollback.
-- **Clear Day-2 Scaling Path:** Because storage (`convex/listings/images.ts`) and webhook crypto (`convex/automation/crypto.ts`) sit behind narrow domain seams, migrating to multi-account Terraform/CDK, RS256 JWKS/mTLS, AWS SES, queue-mode n8n, or S3 + CloudFront OAC requires swapping adapters rather than rewriting business logic.
+- **153 Automated Tests Across 3 Layers:** Verified under `pnpm check` and secret-free PR CI—147 Vitest tests (`≥80%` line/branch coverage gate on `src/domain/`, including 18 parameterized Clerk→Convex auth-gating tests and a negative-case `convex-test` RBAC matrix) plus 6 Playwright E2E tests covering live signed `n8n → Mailpit` delivery and authenticated golden-path flows.
+- **Mechanical Architecture & Supply-Chain Gates:** ESLint blocks cross-slice imports, domain-core framework leaks, and `NEXT_PUBLIC_*` env baking on every commit, paired with Gitleaks, `pnpm audit`, Grype CVE scanning, and `pnpm check:workflows`.
+- **Byte-for-Byte Promotion & Fast Rollback:** Promoting immutable `@sha256:` digests from `dev` through `prod` removes "works in staging" drift and enables minutes-level zero-rebuild container rollbacks.
+
+### Trade-Offs, Limitations & What I'd Do Differently
+
+- **Runbook AWS Provisioning & ADR Drift:** AWS infrastructure was provisioned via a single-account runbook rather than Terraform/CDK to keep evaluation-scale cost near zero. When App Runner was retired and the pipeline moved to ECS Express Mode in `ap-southeast-2`, `.github/workflows/` was updated via `scripts/deploy-ecs-express.mjs`, but `ADR-0006` still documents the original `us-east-1` App Runner plan—a real reminder to supersede ADRs in the same PR as infrastructure migrations.
+- **Symmetric Webhook Signing:** Because WF1 uses HS256, compromising n8n would expose the shared signing key. Moving `convex/automation/crypto.ts` to asymmetric RS256/JWKS (or mTLS) is the first security upgrade for higher-scale production.
+- **Rollback Coupling to Schema Discipline:** `promote.yml` defaults `skip_convex_deploy: true` during container rollbacks, which assumes strict expand-and-contract discipline on Convex schema changes—any breaking schema removal would block container-only rollback.

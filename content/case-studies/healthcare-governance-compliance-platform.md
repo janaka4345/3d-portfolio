@@ -1,8 +1,8 @@
 ---
 slug: "healthcare-governance-compliance-platform"
 title: "Healthcare Governance & AI Compliance Platform"
-tagline: "Multi-tenant healthcare governance platform pairing a modular FastAPI core with a guarded LangGraph compliance assistant."
-summary: "Engineered a four-application governance, risk, and compliance platform for regulated care organizations. Combined a facility-scoped React/TypeScript SPA and modular FastAPI API with dedicated Clean Architecture AI services featuring prompt-injection guardrails, bounded Pinecone RAG, and spaCy PII masking."
+tagline: "Multi-tenant healthcare GRC platform pairing a modular FastAPI core with Clean Architecture LangGraph compliance services."
+summary: "Owned the full AI stack within a 6–8 member Agile team building a four-application healthcare GRC platform—delivering a fail-closed LangGraph tool-using supervisor, permission-filtered Pinecone + PostgreSQL RAG, spaCy PII masking, and reranked compliance analysis."
 domain: "Healthcare AI & GRC"
 role: "Full-Stack & AI Systems Engineer"
 teamContext: "Cross-functional Agile product team (6–8 members: engineers, QA, product)"
@@ -45,54 +45,44 @@ highlights:
   - label: "API Surface"
     value: "~167 Endpoints"
   - label: "AI Guardrails"
-    value: "Bounded RAG + PII Masking"
+    value: "Fail-Closed + Bounded RAG"
 visibility: "anonymized"
 ---
 
 ## Executive Summary
 
-**Healthcare Governance & AI Compliance Platform** is a multi-tenant Governance, Risk, and Compliance (GRC) platform engineered for regulated care organizations. It centralizes compliance frameworks—standards, outcomes, corrective actions, versioned policies, and supporting evidence—alongside facility and resident records, hazard/incident/risk assurance workflows, and a permission-aware conversational AI compliance assistant.
+**Healthcare Governance & AI Compliance Platform** is a multi-tenant Governance, Risk, and Compliance (GRC) platform for regulated care providers. It centralizes compliance frameworks—standards, outcomes, corrective actions, versioned policies, and audit evidence—alongside facility and resident records, hazard/incident/risk assurance workflows, and a permission-aware conversational compliance assistant.
 
-Rather than bolting generative AI onto a transactional backend, the platform coordinates **four deployable applications**: a facility-scoped React/TypeScript SPA, a modular FastAPI transactional GRC API, and two dedicated Python AI services responsible for guarded conversational compliance assistance, document ingestion, reranking, compliance comparison, and executive summarization.
-
-| Dimension | Implementation Highlights |
-| --- | --- |
-| **Domain** | Regulated Healthcare & Aged-Care GRC, Versioned Policy & Evidence Management, Incident/Risk Assurance, Conversational Compliance AI |
-| **Topology** | 4 coordinated applications: React/Vite SPA + FastAPI GRC Modular Monolith (~21 module dirs, ~167 endpoints) + 2 dedicated Python AI services |
-| **Frontend** | TypeScript, React 18, Vite 5, React Router 6, TanStack React Query 5, Zustand 5, Mantine 7, CASL 6, Zod, Tiptap, PDF.js / `docx-preview` / jsPDF, WebSockets, Playwright |
-| **Backend Core** | Python 3.11+, FastAPI, Pydantic v2, Async SQLAlchemy 2.0 (`asyncpg`), PostgreSQL, Alembic, JWT + 2FA/QR auth, Celery + Redis, AWS S3 (`boto3`), `structlog` |
-| **AI & Retrieval** | LangGraph guarded tool-using supervisor, OpenAI / AWS Bedrock, Pinecone vector store + `bge-reranker-v2-m3`, PostgreSQL authoritative store & `AsyncPostgresSaver`, spaCy PII masking |
-| **Delivery** | Docker multi-stage builds, Nginx SPA hosting, Bitbucket Pipelines, AWS ECR/EC2 |
+To isolate heavyweight ML/NLP dependencies (spaCy, LangGraph, Pinecone, PyTorch) and release cycles from deterministic GRC transactions, the platform splits into **four deployable applications**: a facility-scoped React 18 / TypeScript SPA (~240 API files, ~1,149 feature files), a modular FastAPI GRC core (~21 module directories, ~167 endpoints), a Clean Architecture conversational AI agent service, and a parallel AI ingestion and compliance-analysis service.
 
 ---
 
 ## Role & Team Context
 
-Within a **6–8 member cross-functional Agile product team** (engineers, QA, and product), I contributed as a **Full-Stack & AI Systems Engineer** spanning the entire four-application boundary:
+Within a **6–8 member cross-functional Agile product team** (engineers, QA, and product), I served as **Full-Stack & AI Systems Engineer** with primary ownership of the **end-to-end AI stack** and its integration contracts:
 
-- **Facility-Scoped Frontend Engineering:** Built and maintained multi-tenant React/TypeScript workflows across compliance frameworks, policy/evidence editors, PDF/DOCX preview and export flows, CASL capability guards, JWT + 2FA/QR authentication, and streaming AI chat interfaces across a codebase of ~240 API files and ~1,149 feature files.
-- **Transactional GRC Backend:** Delivered async FastAPI endpoints and domain modules (~21 backend module directories, ~167 route handlers) with tenant-scoped SQLAlchemy 2.0 session factories, RBAC permission dependencies, S3 document storage, WebSocket updates, and Celery + Redis background workers.
-- **Guarded AI & RAG Services:** Engineered Clean Architecture AI services (`usecases`, `repositories`, `gateways`) implementing fail-closed input validation, a guarded LangGraph tool-using supervisor, hybrid Pinecone + PostgreSQL retrieval with external permission filtering, spaCy PII anonymization/deanonymization, and content-hash deduplication.
+- **AI Services Ownership:** Designed and built the Clean Architecture conversational AI agent (`usecases`, `repositories`, `gateways`), fail-closed `ValidatorAgent`, 5-tool LangGraph supervisor, PostgreSQL `text_store` with content-hash deduplication, permission-filtered Pinecone retrieval, spaCy PII anonymization/deanonymization, and the parallel ingestion/reranking (`bge-reranker-v2-m3`) and executive-summarization pipelines.
+- **Core API & Frontend Integration:** Collaborated across the FastAPI GRC modular monolith and React/TypeScript SPA to wire tenant/facility permission headers, streaming AI chat responses, policy/evidence sync hooks, CASL 6 capability guards, and document preview/export workflows (Tiptap, PDF.js, `docx-preview`, jsPDF).
 
 ---
 
 ## Problem & Constraints
 
-Building an AI-assisted GRC platform for regulated care providers introduces four tightly coupled engineering constraints:
+Shipping conversational AI over regulated care-facility compliance data surfaced four hard systems constraints:
 
-1. **Strict Tenant & Facility Isolation:** Sensitive resident, incident, and compliance evidence records must remain strictly isolated across both tenant organizations and individual care facilities—not only in relational queries, but across vector search, conversational memory, and document generation.
-2. **Preventing Prompt Injection & Cross-Tenant Retrieval Leakage:** Natural-language queries against compliance policies and incident logs create a dual risk: adversarial prompt injection attempting to bypass scope rules, and semantic search returning vector chunks outside the requesting user's facility permissions.
-3. **Deterministic Embedding Cost Control:** Regulatory policies and structured compliance records are updated frequently, yet large portions of the corpus remain unchanged between sync cycles. Naively re-embedding full record sets drives unnecessary vector-store and inference spend.
-4. **Non-Blocking Document & Assurance Workloads:** Executive compliance summaries, multi-document comparisons, scheduled compliance reminders, and PDF/DOCX exports can take tens of seconds and must never block interactive FastAPI request threads or drop state on worker restarts.
+1. **Tenant & Facility Isolation Across Relational and Vector Stores:** Sensitive resident, incident, and policy records must stay isolated by both tenant and individual care facility—not only in PostgreSQL queries, but across Pinecone namespaces, LangGraph tool execution, and conversation checkpoints.
+2. **Systems-Level Authorization Over Prompt Guardrails:** Prompt instructions alone cannot stop prompt injection or cross-facility retrieval leakage. Input validation had to fail closed before LLM execution, and retrieval permissions had to be enforced outside the model.
+3. **Embedding Cost & Eventual Consistency:** Separating the GRC monolith from AI services introduces eventual consistency between PostgreSQL, S3, and Pinecone. Re-embedding unchanged compliance corpora on every sync also drives avoidable inference spend.
+4. **Latency Variance & Long-Running Workloads:** Multi-step tool-calling agents, compliance comparisons, executive summaries, and recurring regulatory reminders cannot block interactive FastAPI request threads or saturate shared multi-tenant pools.
 
 ---
 
 ## Architecture & Key Decisions
 
-The platform intentionally separates the **transactional GRC core** from **dedicated Clean Architecture AI services** so relational compliance workflows stay deterministic and low-latency while AI orchestration, vector indexing, and PII processing scale and evolve independently.
+The platform separates deterministic GRC transactions from probabilistic AI orchestration across four containerized services deployed via Docker, Nginx, Bitbucket Pipelines, and AWS ECR/EC2.
 
 <figure data-diagram-title="System Boundary & 4-App Topology">
-<svg viewBox="0 0 820 370" width="820" height="370" role="img" aria-label="System Boundary and 4-App Topology for Healthcare Governance and AI Compliance Platform">
+<svg viewBox="0 0 820 376" width="820" height="376" role="img" aria-label="System Boundary and 4-App Topology for Healthcare Governance and AI Compliance Platform">
   <defs>
     <marker id="hg-arrow-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B" />
@@ -101,7 +91,7 @@ The platform intentionally separates the **transactional GRC core** from **dedic
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8" />
     </marker>
   </defs>
-  <rect x="0" y="0" width="820" height="370" rx="12" fill="#0F172A" />
+  <rect x="0" y="0" width="820" height="376" rx="12" fill="#0F172A" />
 
   <!-- App 1: Frontend SPA -->
   <rect x="24" y="22" width="246" height="72" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="1.5" />
@@ -123,78 +113,79 @@ The platform intentionally separates the **transactional GRC core** from **dedic
 
   <rect x="488" y="49" width="142" height="68" rx="6" fill="#1E293B" stroke="#334155" />
   <text x="559" y="70" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">GRC Domain Core</text>
-  <text x="559" y="86" text-anchor="middle" fill="#94A3B8" font-size="9">Standards · Policies</text>
-  <text x="559" y="101" text-anchor="middle" fill="#94A3B8" font-size="9">Incidents · Evidence</text>
+  <text x="559" y="86" text-anchor="middle" fill="#94A3B8" font-size="9">9 Model Registries</text>
+  <text x="559" y="101" text-anchor="middle" fill="#94A3B8" font-size="9">Policies · Incidents · S3</text>
 
   <rect x="642" y="49" width="140" height="68" rx="6" fill="#1E293B" stroke="#334155" />
-  <text x="712" y="70" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">Async &amp; Exports</text>
+  <text x="712" y="70" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">Durable Workers</text>
   <text x="712" y="86" text-anchor="middle" fill="#94A3B8" font-size="9">Celery (10-Worker Pool)</text>
-  <text x="712" y="101" text-anchor="middle" fill="#94A3B8" font-size="9">Beat Reminders · S3</text>
+  <text x="712" y="101" text-anchor="middle" fill="#94A3B8" font-size="9">Beat Reminders · Sync</text>
 
   <!-- Vertical Connectors from SPA and Core to AI Services -->
   <line x1="147" y1="94" x2="147" y2="164" stroke="#38BDF8" stroke-width="1.5" marker-end="url(#hg-arrow-sky)" />
-  <text x="190" y="138" text-anchor="middle" fill="#BAE6FD" font-size="9">Streaming SSE</text>
+  <text x="206" y="138" text-anchor="middle" fill="#BAE6FD" font-size="9">Chunked Stream / SSE</text>
 
-  <line x1="480" y1="132" x2="480" y2="164" stroke="#64748B" stroke-width="1.5" marker-end="url(#hg-arrow-1)" />
-  <text x="546" y="152" text-anchor="middle" fill="#94A3B8" font-size="9">Permission Filter &amp; Sync</text>
+  <line x1="395" y1="132" x2="355" y2="164" stroke="#64748B" stroke-width="1.5" marker-end="url(#hg-arrow-1)" />
+  <line x1="559" y1="132" x2="559" y2="164" stroke="#64748B" stroke-width="1.5" marker-end="url(#hg-arrow-1)" />
+  <text x="470" y="152" text-anchor="middle" fill="#94A3B8" font-size="9">Permission Filter &amp; Sync</text>
 
   <!-- App 3 & 4: Dedicated AI Services -->
-  <rect x="24" y="170" width="376" height="84" rx="8" fill="#0C4A6E" stroke="#38BDF8" stroke-width="1.5" />
-  <text x="212" y="193" text-anchor="middle" fill="#F1F5F9" font-size="12" font-weight="700">3. Guarded AI Agent Service (Clean Architecture)</text>
-  <text x="212" y="211" text-anchor="middle" fill="#BAE6FD" font-size="10">ValidatorAgent · spaCy PII Masking · LangGraph Supervisor</text>
-  <text x="212" y="229" text-anchor="middle" fill="#E0F2FE" font-size="9">usecases · repositories · gateways · OpenAI / AWS Bedrock</text>
+  <rect x="24" y="170" width="374" height="84" rx="8" fill="#0C4A6E" stroke="#38BDF8" stroke-width="1.5" />
+  <text x="211" y="192" text-anchor="middle" fill="#F1F5F9" font-size="11.5" font-weight="700">3. Guarded AI Agent Service (Clean Architecture)</text>
+  <text x="211" y="210" text-anchor="middle" fill="#BAE6FD" font-size="9.5">ValidatorAgent · LangGraph Supervisor · spaCy PII</text>
+  <text x="211" y="228" text-anchor="middle" fill="#E0F2FE" font-size="9">text_store Hash Dedup · AsyncPostgresSaver · OpenAI/Bedrock</text>
 
-  <rect x="420" y="170" width="376" height="84" rx="8" fill="#1E293B" stroke="#F59E0B" stroke-width="1.4" />
-  <text x="608" y="193" text-anchor="middle" fill="#FEF3C7" font-size="12" font-weight="700">4. Ingestion &amp; Summarization AI Service</text>
-  <text x="608" y="211" text-anchor="middle" fill="#CBD5E1" font-size="10">Content-Hash Deduplication · bge-reranker-v2-m3</text>
-  <text x="608" y="229" text-anchor="middle" fill="#FCD34D" font-size="9">Compliance Comparison · Executive Summaries · PDF/DOCX</text>
-
-  <line x1="400" y1="212" x2="418" y2="212" stroke="#64748B" stroke-width="1.5" marker-end="url(#hg-arrow-1)" />
+  <rect x="418" y="170" width="378" height="84" rx="8" fill="#1E293B" stroke="#F59E0B" stroke-width="1.4" />
+  <text x="607" y="192" text-anchor="middle" fill="#FEF3C7" font-size="11.5" font-weight="700">4. Ingestion &amp; Compliance Analysis AI Service</text>
+  <text x="607" y="210" text-anchor="middle" fill="#CBD5E1" font-size="9.5">BackgroundTasks Ingestion · bge-reranker-v2-m3</text>
+  <text x="607" y="228" text-anchor="middle" fill="#FCD34D" font-size="9">Compliance Comparison · Executive Summaries · MongoDB Saver</text>
 
   <!-- Bottom Row: Data & Infrastructure -->
-  <rect x="24" y="288" width="210" height="60" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="1.5" />
-  <text x="129" y="312" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">PostgreSQL</text>
-  <text x="129" y="330" text-anchor="middle" fill="#94A3B8" font-size="9">GRC Records · Authoritative Text · Checkpoints</text>
+  <rect x="24" y="294" width="212" height="60" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="1.5" />
+  <text x="130" y="318" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">PostgreSQL &amp; MongoDB</text>
+  <text x="130" y="336" text-anchor="middle" fill="#94A3B8" font-size="9">GRC Core · text_store · Checkpoints</text>
 
-  <rect x="252" y="288" width="176" height="60" rx="8" fill="#064E3B" stroke="#10B981" stroke-width="1.5" />
-  <text x="340" y="312" text-anchor="middle" fill="#ECFDF5" font-size="11" font-weight="600">Pinecone Vector DB</text>
-  <text x="340" y="330" text-anchor="middle" fill="#A7F3D0" font-size="9">Namespaced Embeddings (Cap: 10)</text>
+  <rect x="252" y="294" width="176" height="60" rx="8" fill="#064E3B" stroke="#10B981" stroke-width="1.5" />
+  <text x="340" y="318" text-anchor="middle" fill="#ECFDF5" font-size="11" font-weight="600">Pinecone Vector DB</text>
+  <text x="340" y="336" text-anchor="middle" fill="#A7F3D0" font-size="9">Namespaced Embeddings (Cap: 10)</text>
 
-  <rect x="446" y="288" width="164" height="60" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1.5" />
-  <text x="528" y="312" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">Redis</text>
-  <text x="528" y="330" text-anchor="middle" fill="#94A3B8" font-size="9">Celery Broker · Beat · Cache</text>
+  <rect x="446" y="294" width="164" height="60" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1.5" />
+  <text x="528" y="318" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">Redis (Core Workers)</text>
+  <text x="528" y="336" text-anchor="middle" fill="#94A3B8" font-size="9">Celery Broker · Beat · Cache</text>
 
-  <rect x="628" y="288" width="168" height="60" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1.5" />
-  <text x="712" y="312" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">AWS S3 &amp; ECR/EC2</text>
-  <text x="712" y="330" text-anchor="middle" fill="#94A3B8" font-size="9">Evidence Vault · Docker Delivery</text>
+  <rect x="628" y="294" width="168" height="60" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1.5" />
+  <text x="712" y="318" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">AWS S3 &amp; ECR/EC2</text>
+  <text x="712" y="336" text-anchor="middle" fill="#94A3B8" font-size="9">Evidence Vault · Docker Delivery</text>
 
   <!-- Data Layer Connectors -->
-  <line x1="129" y1="254" x2="129" y2="284" stroke="#64748B" stroke-width="1.5" marker-end="url(#hg-arrow-1)" />
-  <line x1="340" y1="254" x2="340" y2="284" stroke="#64748B" stroke-width="1.5" marker-end="url(#hg-arrow-1)" />
-  <line x1="528" y1="254" x2="528" y2="284" stroke="#64748B" stroke-width="1.5" marker-end="url(#hg-arrow-1)" />
-  <line x1="712" y1="132" x2="712" y2="284" stroke="#64748B" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#hg-arrow-1)" />
+  <line x1="130" y1="254" x2="130" y2="290" stroke="#64748B" stroke-width="1.5" marker-end="url(#hg-arrow-1)" />
+  <line x1="340" y1="254" x2="340" y2="290" stroke="#64748B" stroke-width="1.5" marker-end="url(#hg-arrow-1)" />
+  <line x1="470" y1="254" x2="380" y2="290" stroke="#64748B" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#hg-arrow-1)" />
+  <path d="M 760 132 L 760 156 L 806 156 L 806 274 L 528 274 L 528 290" fill="none" stroke="#64748B" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#hg-arrow-1)" />
+  <line x1="712" y1="132" x2="712" y2="164" stroke="none" />
+  <path d="M 712 132 L 712 150 L 800 150 L 800 280 L 712 280 L 712 290" fill="none" stroke="#64748B" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#hg-arrow-1)" />
 </svg>
-<figcaption>Four-application topology separating the transactional FastAPI GRC modular monolith from Clean Architecture AI compliance and ingestion services.</figcaption>
+<figcaption>Four-application topology separating the transactional FastAPI GRC modular monolith (and its Celery/Redis worker pool) from two dedicated Python AI services.</figcaption>
 </figure>
 
-### Key Architectural Decisions
+### Key Architectural Trade-Offs
 
-| Decision | Trade-Off Considered | Engineering Rationale |
+| Decision | Rejected Alternative | Trade-Off Accepted |
 | --- | --- | --- |
-| **Dedicated AI Services Beside the GRC Modular Monolith** | Embedding LangGraph and spaCy directly inside the FastAPI business API | Isolates heavyweight NLP/LLM dependencies, enables independent horizontal scaling, and keeps core GRC endpoints predictable while enforcing Clean Architecture (`usecases`, `repositories`, `gateways`). |
-| **Tenant-Scoped Async SQLAlchemy 2.0 + CASL/RBAC** | Manual `tenant_id` filtering per handler | Centralizes tenant/facility session scoping and FastAPI RBAC dependencies on the backend while mirroring capability rules in React via CASL 6 for responsive UI gating. |
-| **Celery + Redis Durable Workers vs. Process-Local Tasks** | FastAPI `BackgroundTasks` for exports and compliance reminders | Guarantees durable retries, scheduled Beat reminders, and bounded concurrency (10-worker Celery pool) for PDF/DOCX exports and ingestion jobs without losing work on restarts. |
-| **Hybrid Pinecone + Authoritative PostgreSQL Storage** | Storing full document prose solely in vector metadata | Keeps Pinecone focused on compact semantic vectors while reading authoritative compliance text and conversation checkpoints (`AsyncPostgresSaver`) directly from PostgreSQL. |
-| **2FA/QR Auth + Rich Document Workspace** | Password-only login and external file downloads | Protects regulated care accounts with TOTP 2FA/QR flows and keeps policy editing (Tiptap), PDF.js / `docx-preview` review, and jsPDF exports inside the audited SPA boundary. |
+| **Dedicated AI Services Beside the GRC Monolith** | Embedding LangGraph, spaCy, and reranker weights in the main FastAPI API | Accepts eventual consistency between PostgreSQL, S3, and Pinecone in exchange for independent scaling, Clean Architecture isolation (`usecases`, `repositories`, `gateways`), and predictable core API latency. |
+| **Guarded Tool-Using Supervisor (`subagents=None`)** | Fixed single-shot RAG chain or unconstrained multi-agent swarm | Dynamic tool selection handles structured records, policy search, and document drafting across 3 search modes (`NONE`, `COMPLIANCE`, `DOCUMENT_HUB`), accepting variable latency/token spend bounded by hard operational caps. |
+| **Authoritative PostgreSQL `text_store` + Pinecone IDs** | Storing full compliance prose in vector metadata | Adds a relational lookup step after semantic search, but ensures responses always reflect authoritative prose and lets `text_hash` content-hash deduplication skip re-embedding unchanged records. |
+| **9 Domain SQLAlchemy Registries Inside One Monolith** | Splitting into 9 separate microservices or one flat ORM metadata registry | Preserves shared ACID transactions across GRC domains (Assurance, Collection, Configuration, Framework, Identity, Media, Permission, Resident, Tenant) while requiring coordinated Alembic migrations across registries. |
+| **Celery/Redis in Core vs. `BackgroundTasks` in AI Ingestion** | Running Celery across every service from day one | Core compliance reminders, retention sweeps, and sync jobs run durably on a 10-worker Celery + Redis pool, whereas AI ingestion endpoints return fast via process-local `BackgroundTasks`—trading durability on restart for initial simplicity. |
 
 ---
 
 ## Guarded AI & RAG Pipeline
 
-The conversational compliance assistant is architected as a **guarded tool-using supervisor**—not an unconstrained multi-agent swarm—so every tool invocation, retrieval scope, and PII boundary remains deterministic and auditable.
+The conversational compliance assistant (App 3) runs as a **guarded tool-using supervisor** (`subagents=None`), backed by PostgreSQL conversation checkpointing (`AsyncPostgresSaver`/`AsyncPostgresStore`), DeepAgents summarization middleware, and provider abstractions supporting OpenAI and AWS Bedrock.
 
 <figure data-diagram-title="Guarded AI & RAG Request Flow">
-<svg viewBox="0 0 820 272" width="820" height="272" role="img" aria-label="Guarded AI and RAG request flow with ValidatorAgent, spaCy PII masking, LangGraph tool-using supervisor, and permission-filtered retrieval">
+<svg viewBox="0 0 820 284" width="820" height="284" role="img" aria-label="Guarded AI and RAG request flow with fail-closed ValidatorAgent, LangGraph tool-using supervisor, permission-filtered Pinecone and PostgreSQL retrieval, spaCy PII deanonymization, LLM generation, and chunked streaming">
   <defs>
     <marker id="hg-arrow-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B" />
@@ -203,81 +194,78 @@ The conversational compliance assistant is architected as a **guarded tool-using
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B" />
     </marker>
   </defs>
-  <rect x="0" y="0" width="820" height="272" rx="12" fill="#0F172A" />
+  <rect x="0" y="0" width="820" height="284" rx="12" fill="#0F172A" />
 
-  <!-- Top Row: Validation & PII Masking -->
-  <rect x="18" y="30" width="118" height="64" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1.5" />
-  <text x="77" y="56" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">User Query</text>
-  <text x="77" y="73" text-anchor="middle" fill="#94A3B8" font-size="9">Tenant + Facility JWT</text>
+  <!-- Top Row: Query -> Validator -> Supervisor -->
+  <rect x="18" y="28" width="132" height="68" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1.5" />
+  <text x="84" y="55" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">User Query</text>
+  <text x="84" y="73" text-anchor="middle" fill="#94A3B8" font-size="9">Tenant + Facility JWT</text>
 
-  <line x1="136" y1="62" x2="162" y2="62" stroke="#64748B" stroke-width="1.5" marker-end="url(#hg-arrow-2)" />
+  <line x1="150" y1="62" x2="180" y2="62" stroke="#64748B" stroke-width="1.5" marker-end="url(#hg-arrow-2)" />
 
-  <rect x="168" y="24" width="154" height="76" rx="8" fill="#064E3B" stroke="#10B981" stroke-width="1.5" />
-  <text x="245" y="48" text-anchor="middle" fill="#ECFDF5" font-size="11" font-weight="700">ValidatorAgent</text>
-  <text x="245" y="65" text-anchor="middle" fill="#A7F3D0" font-size="9">4,000-Char Input Cap</text>
-  <text x="245" y="80" text-anchor="middle" fill="#A7F3D0" font-size="9">Prompt-Injection · Fail-Closed</text>
+  <rect x="186" y="24" width="176" height="76" rx="8" fill="#064E3B" stroke="#10B981" stroke-width="1.5" />
+  <text x="274" y="48" text-anchor="middle" fill="#ECFDF5" font-size="11" font-weight="700">ValidatorAgent</text>
+  <text x="274" y="65" text-anchor="middle" fill="#A7F3D0" font-size="9">4,000-Char Input Cap</text>
+  <text x="274" y="80" text-anchor="middle" fill="#A7F3D0" font-size="9">Injection Check · Fail-Closed</text>
 
-  <line x1="322" y1="62" x2="348" y2="62" stroke="#64748B" stroke-width="1.5" marker-end="url(#hg-arrow-2)" />
+  <line x1="362" y1="62" x2="394" y2="62" stroke="#64748B" stroke-width="1.5" marker-end="url(#hg-arrow-2)" />
 
-  <rect x="354" y="24" width="152" height="76" rx="8" fill="#1E293B" stroke="#F59E0B" stroke-width="1.5" />
-  <text x="430" y="48" text-anchor="middle" fill="#FEF3C7" font-size="11" font-weight="700">spaCy PII Anonymizer</text>
-  <text x="430" y="65" text-anchor="middle" fill="#FCD34D" font-size="9">Entity Masking Before</text>
-  <text x="430" y="80" text-anchor="middle" fill="#FCD34D" font-size="9">External LLM Inference</text>
-
-  <line x1="506" y1="62" x2="532" y2="62" stroke="#64748B" stroke-width="1.5" marker-end="url(#hg-arrow-2)" />
-
-  <rect x="538" y="24" width="262" height="76" rx="8" fill="#0C4A6E" stroke="#38BDF8" stroke-width="1.5" />
-  <text x="669" y="47" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="700">LangGraph Tool-Using Supervisor</text>
-  <text x="669" y="64" text-anchor="middle" fill="#BAE6FD" font-size="9">search_records · search_documents · list_namespaces</text>
-  <text x="669" y="80" text-anchor="middle" fill="#BAE6FD" font-size="9">get_sample_metadata · generate_document</text>
+  <rect x="400" y="24" width="400" height="76" rx="8" fill="#0C4A6E" stroke="#38BDF8" stroke-width="1.5" />
+  <text x="600" y="47" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="700">LangGraph Tool-Using Supervisor (3 Modes · 5 Scoped Tools)</text>
+  <text x="600" y="65" text-anchor="middle" fill="#BAE6FD" font-size="9">search_records · search_documents · list_namespaces</text>
+  <text x="600" y="81" text-anchor="middle" fill="#BAE6FD" font-size="9">get_sample_metadata · generate_document · AsyncPostgresSaver</text>
 
   <!-- Fail-Closed Reject Branch -->
-  <line x1="245" y1="100" x2="245" y2="178" stroke="#F59E0B" stroke-width="1.5" marker-end="url(#hg-arrow-amber)" />
-  <rect x="148" y="184" width="194" height="62" rx="8" fill="#451A03" stroke="#F59E0B" stroke-width="1.5" />
-  <text x="245" y="209" text-anchor="middle" fill="#FEF3C7" font-size="11" font-weight="700">Fail-Closed Refusal</text>
-  <text x="245" y="227" text-anchor="middle" fill="#FCD34D" font-size="9">Blocked Before LLM or Vector Search</text>
+  <line x1="274" y1="100" x2="274" y2="188" stroke="#F59E0B" stroke-width="1.5" marker-end="url(#hg-arrow-amber)" />
+  <rect x="184" y="194" width="180" height="66" rx="8" fill="#451A03" stroke="#F59E0B" stroke-width="1.5" />
+  <text x="274" y="220" text-anchor="middle" fill="#FEF3C7" font-size="11" font-weight="700">Fail-Closed Refusal</text>
+  <text x="274" y="238" text-anchor="middle" fill="#FCD34D" font-size="9">Blocked Before LLM or Retrieval</text>
 
-  <!-- Bottom Row: Permission-Filtered Retrieval -> Deanonymize -> SSE -->
-  <line x1="669" y1="100" x2="669" y2="178" stroke="#64748B" stroke-width="1.5" marker-end="url(#hg-arrow-2)" />
+  <!-- Bottom Row: Retrieval -> Deanonymize -> LLM -> Stream -->
+  <line x1="680" y1="100" x2="680" y2="188" stroke="#64748B" stroke-width="1.5" marker-end="url(#hg-arrow-2)" />
 
-  <rect x="556" y="184" width="244" height="62" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="1.5" />
-  <text x="678" y="208" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">Permission-Filtered Hybrid RAG</text>
-  <text x="678" y="226" text-anchor="middle" fill="#94A3B8" font-size="9">Pinecone + bge-reranker-v2-m3 + PostgreSQL</text>
+  <rect x="572" y="194" width="228" height="66" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="1.5" />
+  <text x="686" y="217" text-anchor="middle" fill="#F1F5F9" font-size="10.5" font-weight="600">Permission-Filtered Retrieval</text>
+  <text x="686" y="234" text-anchor="middle" fill="#94A3B8" font-size="9">Pinecone + text_store + PermissionService</text>
+  <text x="686" y="248" text-anchor="middle" fill="#64748B" font-size="8.5">Cap: 10 Hits · 5 Concurrent Namespaces</text>
 
-  <line x1="556" y1="215" x2="528" y2="215" stroke="#64748B" stroke-width="1.5" marker-end="url(#hg-arrow-2)" />
+  <line x1="572" y1="227" x2="548" y2="227" stroke="#64748B" stroke-width="1.5" marker-end="url(#hg-arrow-2)" />
 
-  <rect x="372" y="184" width="150" height="62" rx="8" fill="#1E293B" stroke="#F59E0B" stroke-width="1.5" />
-  <text x="447" y="208" text-anchor="middle" fill="#FEF3C7" font-size="11" font-weight="600">PII Deanonymizer</text>
-  <text x="447" y="226" text-anchor="middle" fill="#FCD34D" font-size="9">Restore Scoped Entities</text>
+  <rect x="386" y="194" width="156" height="66" rx="8" fill="#1E293B" stroke="#F59E0B" stroke-width="1.5" />
+  <text x="464" y="217" text-anchor="middle" fill="#FEF3C7" font-size="10.5" font-weight="600">Deanonymize &amp; Generate</text>
+  <text x="464" y="234" text-anchor="middle" fill="#FCD34D" font-size="9">spaCy Restore · OpenAI/Bedrock</text>
+  <text x="464" y="248" text-anchor="middle" fill="#94A3B8" font-size="8.5">Grounded Answer + Citations</text>
 
   <!-- Stream Output -->
-  <rect x="18" y="184" width="114" height="62" rx="8" fill="#0C4A6E" stroke="#38BDF8" stroke-width="1.5" />
-  <text x="75" y="208" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="700">Streaming SSE</text>
-  <text x="75" y="226" text-anchor="middle" fill="#BAE6FD" font-size="9">React Chat UI</text>
+  <rect x="18" y="194" width="144" height="66" rx="8" fill="#0C4A6E" stroke="#38BDF8" stroke-width="1.5" />
+  <text x="90" y="218" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="700">Chunked Stream</text>
+  <text x="90" y="236" text-anchor="middle" fill="#BAE6FD" font-size="9">Text/HTML + Artifacts</text>
 
-  <path d="M 447 184 L 447 142 L 75 142 L 75 178" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#hg-arrow-2)" />
+  <path d="M 464 194 L 464 146 L 90 146 L 90 188" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#hg-arrow-2)" />
 </svg>
-<figcaption>Fail-closed input validation, spaCy PII masking, LangGraph tool-using supervisor, and permission-filtered hybrid retrieval feeding streaming SSE responses.</figcaption>
+<figcaption>App 3 chat pipeline: fail-closed ValidatorAgent, 5-tool LangGraph supervisor, externally permission-filtered Pinecone + PostgreSQL retrieval, spaCy deanonymization, and grounded LLM streaming.</figcaption>
 </figure>
 
-- **Fail-Closed Input Validation (`ValidatorAgent`):** Enforces a hard **4,000-character input cap**, checks for prompt-injection patterns and out-of-scope compliance requests, and rejects invalid inputs before invoking downstream LLM or retrieval tools.
-- **Explicit Tool-Using Supervisor:** The LangGraph supervisor orchestrates five scoped tools—`search_records`, `search_documents`, `list_namespaces`, `get_sample_metadata`, and `generate_document`—backed by PostgreSQL conversation checkpointing (`AsyncPostgresSaver`) and provider abstractions supporting OpenAI and AWS Bedrock.
-- **Hybrid Retrieval & External Permission Filtering:** Semantic queries hit namespaced Pinecone indexes, re-score candidate chunks through `bge-reranker-v2-m3`, and resolve authoritative record text from PostgreSQL only after applying external tenant/facility permission filters.
-- **PII Masking & Deduplicated Ingestion:** A spaCy entity pipeline masks sensitive personal identifiers prior to LLM calls and restores scoped tokens in the response stream. On the ingestion path, content-hash deduplication skips unchanged records so embedding pipelines avoid redundant compute and API cost.
+- **Fail-Closed Validation & Bounded Fan-Out:** `ValidatorAgent` enforces a hard **4,000-character input cap** and prompt-injection/scope checks, refusing invalid requests before retrieval or generation. Retrieval is bounded to **10 vector hits per query** and **5 concurrent namespace operations** alongside model/tool call ceilings to cap multi-tenant latency and token variance.
+- **Permission-Filtered Retrieval & PII Boundaries:** During ingestion (and App 4 analysis inputs), a spaCy pipeline masks personal entities before vector storage or LLM calls. At query time, Pinecone semantic candidates resolve authoritative text from PostgreSQL `text_store`, pass through the external `PermissionService`, restore permitted entities, and stream grounded answers plus resource citations via FastAPI `StreamingResponse`.
+- **Parallel Reranking & Compliance Analysis (App 4):** A dedicated ingestion and analysis service runs LangGraph document ingestion, compliance comparisons with `bge-reranker-v2-m3`, related-policy retrieval, and hazard/incident/risk executive summaries, persisting workflow checkpoints in MongoDB (`AsyncMongoDBSaver`).
 
 ---
 
-## Multi-Tenant Isolation & Async Workflows
+## Multi-Tenant Isolation, Observability & Delivery
 
-- **Facility-Scoped Access Control:** Every interactive request carries tenant and facility context enforced through FastAPI RBAC dependencies, tenant-scoped async SQLAlchemy session factories, and aligned CASL 6 capability definitions on the React client.
-- **Bounded Retrieval & Concurrency Ceilings:** Operational caps are built into every layer—**10 results maximum per vector query**, **5 concurrent namespace operations**, a **4,000-character validator input ceiling**, and a **10-worker Celery pool**—preventing runaway fan-out or noisy-neighbor saturation across tenants.
-- **Real-Time & Durable Async Delivery:** Live compliance chat streams over SSE while workspace notifications propagate via WebSockets. Long-running document ingestion, compliance comparisons, executive summaries, and scheduled reminder sweeps execute durably on Celery + Redis.
-- **Containerized AWS Delivery:** All four applications package into multi-stage Docker images (with Nginx serving the Vite SPA) and ship via Bitbucket Pipelines to AWS ECR/EC2, supported by Playwright end-to-end verification and `structlog` structured logging.
+Coordinating tenant context, facility headers, FastAPI RBAC `Depends`, client CASL 6 abilities, Pinecone namespaces, and external permission checks is enforced at every boundary—CASL gates UX responsiveness while server-side dependencies and post-retrieval filters remain authoritative. The main FastAPI core standardizes errors on RFC 7807 JSON payloads with `structlog` correlation IDs, pushes live workspace updates over WebSockets, and runs recurring compliance reminders and retention sweeps on a 10-worker Celery + Redis pool. All four services package into multi-stage Docker images deployed to AWS ECR/EC2 via Bitbucket Pipelines, supplemented by Playwright smoke tests.
 
 ---
 
 ## Outcomes & Engineering Impact
 
-- **Unified Four-Application GRC & AI Platform:** Coordinated ~21 FastAPI backend module directories (~167 API endpoints), a ~240 API-file / ~1,149 feature-file React/TypeScript SPA, and two Clean Architecture Python AI services into a cohesive compliance workspace.
-- **Defense-in-Depth Tenant & Permission Boundaries:** Enforced facility-scoped authorization across relational queries, Pinecone namespaces, and LangGraph tool execution, paired with fail-closed prompt validation and spaCy PII masking.
-- **Deterministic Cost & Latency Control:** Content-hash deduplication eliminated redundant vector re-embedding on unchanged compliance records, while bounded retrieval and concurrency limits kept multi-tenant AI and export workloads predictable under load.
+- **Four-Application Regulated AI Platform:** Delivered an isolated AI stack alongside ~21 FastAPI GRC module directories (~167 endpoints) and a ~240 API-file / ~1,149 feature-file React/TypeScript SPA without coupling ML/NLP dependencies into transactional compliance routes.
+- **Defense-in-Depth Permission & PII Boundaries:** Enforced tenant and facility authorization across relational queries, Pinecone namespaces, and LangGraph tool calls, backed by fail-closed input validation and spaCy PII masking.
+- **Bounded Retrieval Cost & Variance Control:** `text_hash` content-hash deduplication in `text_store` skipped re-embedding unchanged compliance records, while hard input, retrieval, and namespace-concurrency caps kept multi-tenant AI workloads predictable.
+
+### Trade-Offs, Limitations & What I'd Do Differently
+
+- **Process-Local AI Ingestion vs. Durable Queues:** While the GRC core uses Celery + Redis for durable jobs, AI ingestion endpoints currently dispatch work via FastAPI `BackgroundTasks`. Moving ingestion onto a durable queue with persisted job-status records and idempotent retry semantics is the top reliability upgrade so container restarts never drop in-flight indexing.
+- **Distinguishing Infrastructure Failure from Empty Audit Results:** In regulated compliance RAG, an upstream vector-store or permission-service timeout must surface an explicit degraded status rather than collapsing into "no matching documents"—otherwise auditors can misread an outage as a clean record.
+- **Unified AI Service & End-to-End Traceability:** Consolidating the two parallel Python AI services (PostgreSQL vs. MongoDB checkpointers) into one Clean Architecture deployment and logging structured replay traces (correlation ID, search mode, validator outcome, tool calls, hit scores, and permission filter decisions) would simplify debugging and operational overhead.

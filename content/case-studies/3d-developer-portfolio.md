@@ -1,8 +1,8 @@
 ---
 slug: "3d-developer-portfolio"
 title: "3D Interactive Developer Portfolio"
-tagline: "Dual-experience developer portfolio pairing a playable 60 FPS WebGL & Rapier WASM 3D Experience with a route-isolated, zero-JS Static Portfolio."
-summary: "A Next.js 16 and React 19 application uniting a playable third-person 3D Experience (~3.10 MB across 8 GLB assets, imperative 60 FPS Zustand frame loop, and proxied in-world GitHub billboards) with a strictly isolated, build-time validated Static Portfolio targeting 100/100 Core Web Vitals."
+tagline: "Dual-experience developer portfolio pairing a playable WebGL & Rapier WASM 3D Experience with a route-isolated, zero-JS Static Portfolio."
+summary: "Next.js 16 and React 19 application uniting a playable third-person 3D Experience (3,169.5 KB across 8 GLB assets, zero-re-render Zustand frame loop, and proxied in-world GitHub billboards) with a route-isolated, build-time validated Static Portfolio."
 domain: "Interactive 3D Graphics & Full-Stack Web Engineering"
 role: "Solo Full-Stack Engineer & 3D Technical Artist"
 teamContext: "Solo Engineer (3D Modeling/Pipeline, WebGL & Physics Runtime, Next.js 16 Architecture, SEO & DevOps)"
@@ -27,9 +27,9 @@ skills:
   - "CI/CD"
 highlights:
   - label: "3D Asset Budget"
-    value: "~3.10 MB across 8 GLBs"
+    value: "3.10 MB across 8 GLBs"
   - label: "Frame Loop"
-    value: "60 FPS zero-re-render"
+    value: "Zero-re-render useFrame"
   - label: "Dual Architecture"
     value: "3D WebGL + Zero-JS SSG"
 visibility: "open-source"
@@ -39,50 +39,40 @@ repoUrl: "https://github.com/janaka4345/3d-portfolio"
 
 ## Executive Summary
 
-Most developer portfolios choose between creative graphics that penalize load times and fast static pages that cannot showcase real-time rendering craftsmanship. **3D Interactive Developer Portfolio** ([janakakariyawasam.orynlabs.site](https://janakakariyawasam.orynlabs.site/)) unifies both inside a single route-isolated Next.js 16 application through a dual-experience architecture:
+**3D Interactive Developer Portfolio** ([janakakariyawasam.orynlabs.site](https://janakakariyawasam.orynlabs.site/)) unifies two intentionally separated web experiences inside a single **Next.js 16 / React 19** codebase:
 
-1. **3D Experience (`/`)**: A playable third-person WebGL and Rapier WebAssembly physics showcase spanning three interactive zones—**Home** (animated 3D avatar studio), **Skill City** (explorable 3D environment), and **Project Space** (a 3D gallery projecting live applications alongside their GitHub repositories onto dual in-world billboards).
-2. **Static Portfolio (`/portfolio` & `/portfolio/[slug]`)**: A pure React Server Component section compiled from Zod-validated Markdown and inline SVG blueprints at build time, isolated from all Three.js, Rapier, Framer Motion, and Zustand client bundles to target 100% Core Web Vitals and search-engine discoverability.
-
-| Dimension | Implementation & Outcome |
-| --- | --- |
-| **Dual-Experience Isolation** | Thin pure-RSC `app/layout.tsx` isolates `app/(experience)` (WebGL, WASM, Framer Motion, `Poppins`, client overlays) from `app/portfolio` (zero-JS RSC, variable `Space Grotesk` + `Inter`, full-document `<a href>` teardown bridge) |
-| **3D Engine & Physics** | React Three Fiber 9 + Three.js 0.170 + `@react-three/rapier` WASM physics with quaternion kinematics, exponential chase camera, and 5-clip skeletal animation state machine |
-| **Zero-Re-Render Frame Loop** | Imperative Zustand reads (`store.getState()`) inside `useFrame` decouple 60 FPS physics, camera damping, and animation crossfades from React reconciliation |
-| **In-World Live Billboards** | Solved GitHub `X-Frame-Options` restrictions via Next.js server-side `rewrites()` + script-free sandboxed `srcDoc` iframes projected onto 3D meshes + Rapier telepad trigger |
-| **Lean 3D Asset Budget** | Complete 3D avatar, 5 skeletal animation clips, animated Skill City map, and Project Space gallery ship in **~3.10 MB total** (3,169.7 KB) across 8 binary `.glb` assets |
-| **Modernization & DevOps** | Next.js 16.3.4 / React 19.2.4 / Node 24 / pnpm 12, headless Playwright React 19 regression harness, anonymization prebuild verifier, and dual-target Vercel + Alpine Docker standalone build |
+1. **3D Experience (`/`):** A playable third-person WebGL and Rapier WebAssembly physics showcase spanning three interactive zones—**Home** (animated 3D avatar studio), **Skill City** (explorable 3D environment), and **Project Space** (a 3D gallery projecting live applications beside their GitHub repositories onto dual in-world billboards)—backed by upfront WebGL capability checks and graceful fallback routing.
+2. **Static Portfolio (`/portfolio` & `/portfolio/[slug]`):** A pure React Server Component section compiled from Zod-validated Markdown and inline SVG blueprints at build time, strictly isolated from Three.js, Rapier, Framer Motion, and Zustand client bundles for fast reading and search-engine discoverability.
 
 ---
 
 ## Role & Team Context
 
-I designed, modeled, engineered, and modernized this portfolio end-to-end as **Solo Full-Stack Engineer & 3D Technical Artist**, owning:
+I designed, modeled, engineered, and modernized this portfolio end-to-end as **Solo Full-Stack Engineer & 3D Technical Artist**:
 
-- **Real-Time 3D & Physics Runtime:** Built the custom quaternion character controller, frame-rate-independent exponential chase camera, 5-clip skeletal animation state machine, unified desktop/mobile D-pad input bus, and 8-asset `.glb` pipeline.
-- **Dual-Experience Next.js 16 Architecture:** Engineered the strict App Router layout boundary separating `app/(experience)` from the pure-RSC `app/portfolio` pipeline (`gray-matter`, `unified`/`remark`/`rehype`, strict `zod` catalog validation, and pre-rendered inline SVG blueprints).
-- **Full-Stack Integrations & In-World Proxies:** Implemented the 6 same-origin GitHub reverse-proxy `rewrites()` paired with sandboxed `srcDoc` 3D mesh projection, plus the shared-Zod `POST /api/contactForm` Nodemailer endpoint.
-- **Framework Modernization & Delivery:** Upgraded the stack to Next.js 16 and React 19, authored the automated Playwright `ReactCurrentOwner` verification script and SHA-256 redaction prebuild gate, and configured dual-target Vercel + multi-stage `node:24-alpine` Docker deployment.
+- **Real-Time 3D & Physics Runtime:** Built the quaternion character controller, exponential chase camera, 5-clip skeletal animation state machine, unified desktop/mobile input bus, WebGL fallback boundary, and 8-asset `.glb` pipeline.
+- **Dual-Experience App Router Architecture:** Engineered the layout boundary isolating `app/(experience)` from the pure-RSC `app/portfolio` pipeline (`gray-matter`, `unified`/`remark`/`rehype`, Zod validation, dynamic `opengraph-image.tsx` routes, and inline SVG blueprints).
+- **In-World Proxies, Modernization & Delivery:** Implemented the 6 same-origin GitHub `rewrites()` with sandboxed `srcDoc` 3D projection, `POST /api/contactForm`, the Playwright React 19 regression harness, the SHA-256 anonymization prebuild check, and dual Vercel + Alpine Docker packaging.
 
 ---
 
 ## Problem & Constraints
 
-Combining real-time 3D WebGL graphics and SEO-grade engineering **Case Study** narratives inside one Next.js codebase surfaced five competing constraints:
+Combining real-time 3D WebGL graphics and SEO-grade engineering **Case Study** pages inside one Next.js repository introduced five competing constraints:
 
-1. **Bundle Isolation Between 3D Graphics and Static Reading Routes:** Recruiters and search crawlers landing on `/portfolio` should never pay the download, parse, or hydration cost of Three.js, Rapier WASM, Framer Motion, or client form libraries—and navigating from `/` to `/portfolio` must cleanly release GPU buffers and WASM linear memory.
-2. **SSR vs. Browser-Only WebGL & WASM:** Next.js App Router executes Server Components by default, whereas Three.js `WebGLRenderingContext` and Rapier's WASM simulation require browser globals and staged progressive mounting without blank-screen jank.
-3. **60 FPS Budget vs. React Reconciliation:** Mutating React component state on every frame triggers tree-wide re-renders and frame drops, especially on mobile GPUs.
-4. **Embedding Live Project Deployments & GitHub Inside 3D Space:** GitHub sends `X-Frame-Options: deny` / `frame-ancestors 'none'`, and executing GitHub's own client scripts inside a proxied iframe mutates history and breaks embedded state.
-5. **Cross-Device Ergonomics & Asset Payload:** Desktop `WASD` controls are unusable on mobile viewports without touch-native input and wider camera framing, while uncompressed 3D worlds easily balloon past tens of megabytes.
+1. **Strict Bundle Isolation & Memory Teardown:** Visitors and crawlers landing on `/portfolio` should never download or hydrate Three.js, Rapier WASM, Framer Motion, or client form bundles—and leaving `/` for `/portfolio` must cleanly release GPU buffers, WebGL contexts, and WASM linear memory.
+2. **SSR vs. Browser-Only WebGL & Graceful Degradation:** App Router executes Server Components by default, whereas Three.js and Rapier require browser globals, staged progressive mounting, and an explicit fallback path when WebGL is unavailable or crashes.
+3. **Real-Time Frame Budget vs. React Reconciliation:** Mutating React state inside `useFrame` triggers tree-wide re-renders and frame drops, especially on mobile GPUs.
+4. **Embedding Live Deployments & GitHub in 3D Space:** GitHub sends `X-Frame-Options: deny` / `frame-ancestors 'none'`, and executing GitHub's own client scripts inside a proxied iframe mutates browser history and breaks embedded state.
+5. **Cross-Device Controls & Asset Payload:** Desktop `WASD` movement fails on mobile viewports without touch-native input and wider camera framing, while unoptimized 3D worlds quickly balloon past tens of megabytes.
 
 ---
 
 ## Architecture & Key Decisions
 
-A thin pure-RSC root layout (`app/layout.tsx`) shares only `metadataBase` (`https://janakakariyawasam.orynlabs.site`) and global CSS across two strictly isolated route trees: `app/(experience)` for the **3D Experience** and `app/portfolio` for the **Static Portfolio**.
+A thin pure-RSC root layout (`app/layout.tsx`) shares only `SITE_URL` metadata and `globals.css` across two isolated route trees: `app/(experience)` for the **3D Experience** and `app/portfolio` for the **Static Portfolio**.
 
-<figure data-diagram-title="Dual-Experience Next.js 16 Shell & 60 FPS WebGL Runtime">
+<figure data-diagram-title="Dual-Experience Next.js 16 Shell & WebGL Runtime">
 <svg viewBox="0 0 820 390" width="820" height="390" role="img" aria-label="3D Interactive Developer Portfolio architecture showing pure-RSC root layout isolating the 3D Experience WebGL and Rapier runtime from the zero-JS Static Portfolio pipeline">
   <defs>
     <marker id="dp-arrow-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -103,20 +93,20 @@ A thin pure-RSC root layout (`app/layout.tsx`) shares only `metadataBase` (`http
 
   <rect x="32" y="108" width="242" height="54" rx="6" fill="#1E293B" stroke="#334155" />
   <text x="153" y="128" text-anchor="middle" fill="#F1F5F9" font-size="10.5" font-weight="600">HomeLoader + HomeClient</text>
-  <text x="153" y="144" text-anchor="middle" fill="#94A3B8" font-size="8.8">dynamic(ssr: false) · 2s StartAnimation</text>
+  <text x="153" y="144" text-anchor="middle" fill="#94A3B8" font-size="8.6">dynamic(ssr: false) · 2s Curtain · WebGLFallback</text>
 
   <rect x="290" y="108" width="246" height="54" rx="6" fill="#1E293B" stroke="#334155" />
   <text x="413" y="128" text-anchor="middle" fill="#F1F5F9" font-size="10.5" font-weight="600">2D Overlays &amp; Unified Input</text>
-  <text x="413" y="144" text-anchor="middle" fill="#94A3B8" font-size="8.8">Navbar · TouchInput D-Pad · Telepad Modal</text>
+  <text x="413" y="144" text-anchor="middle" fill="#94A3B8" font-size="8.6">Navbar · TouchInput D-Pad · Telepad · SkipLink</text>
 
   <rect x="32" y="178" width="242" height="92" rx="6" fill="#0C4A6E" stroke="#38BDF8" />
-  <text x="153" y="200" text-anchor="middle" fill="#F1F5F9" font-size="10.5" font-weight="700">60 FPS WebGL &amp; Rapier WASM</text>
-  <text x="153" y="217" text-anchor="middle" fill="#BAE6FD" font-size="9">World · Experience · useFrame Loop</text>
+  <text x="153" y="200" text-anchor="middle" fill="#F1F5F9" font-size="10.5" font-weight="700">Imperative WebGL &amp; Rapier Loop</text>
+  <text x="153" y="217" text-anchor="middle" fill="#BAE6FD" font-size="9">World · ErrorBoundary · useFrame</text>
   <text x="153" y="233" text-anchor="middle" fill="#BAE6FD" font-size="8.8">Quaternion Kinematics &amp; Chase Cam</text>
-  <text x="153" y="249" text-anchor="middle" fill="#BAE6FD" font-size="8.8">8 GLBs (~3.10 MB) · 5 Anim Clips</text>
+  <text x="153" y="249" text-anchor="middle" fill="#BAE6FD" font-size="8.8">8 GLBs (3,169.5 KB) · 5 Anim Clips</text>
 
   <rect x="290" y="178" width="246" height="92" rx="6" fill="#1E293B" stroke="#F59E0B" />
-  <text x="413" y="200" text-anchor="middle" fill="#FEF3C7" font-size="10.5" font-weight="700">4 Domain Zustand Stores</text>
+  <text x="413" y="200" text-anchor="middle" fill="#FEF3C7" font-size="10.5" font-weight="700">4 Active Zustand Stores</text>
   <text x="413" y="217" text-anchor="middle" fill="#FCD34D" font-size="9">useStateEngine · useCharacterAction</text>
   <text x="413" y="233" text-anchor="middle" fill="#FCD34D" font-size="8.8">useCarouselStore · useAnimationStore</text>
   <text x="413" y="249" text-anchor="middle" fill="#94A3B8" font-size="8.5">Imperative .getState() (Zero Re-Render)</text>
@@ -142,7 +132,7 @@ A thin pure-RSC root layout (`app/layout.tsx`) shares only `metadataBase` (`http
 
   <rect x="582" y="286" width="206" height="70" rx="6" fill="#1E293B" stroke="#334155" />
   <text x="685" y="308" text-anchor="middle" fill="#F1F5F9" font-size="10.5" font-weight="600">CWV &amp; Governance Gates</text>
-  <text x="685" y="325" text-anchor="middle" fill="#94A3B8" font-size="8.8">Space Grotesk + Inter Variables</text>
+  <text x="685" y="325" text-anchor="middle" fill="#94A3B8" font-size="8.8">Space Grotesk + Inter · Dynamic OG</text>
   <text x="685" y="341" text-anchor="middle" fill="#94A3B8" font-size="8.5">SHA-256 Redaction Prebuild Check</text>
 
   <line x1="284" y1="60" x2="284" y2="74" stroke="#38BDF8" stroke-width="1.5" marker-end="url(#dp-arrow-sky)" />
@@ -153,34 +143,31 @@ A thin pure-RSC root layout (`app/layout.tsx`) shares only `metadataBase` (`http
   <line x1="153" y1="270" x2="153" y2="282" stroke="#64748B" stroke-width="1.4" marker-end="url(#dp-arrow-1)" />
   <line x1="685" y1="184" x2="685" y2="174" stroke="#10B981" stroke-width="1.4" marker-end="url(#dp-arrow-1)" />
 </svg>
-<figcaption>Route-isolated dual-experience architecture: app/(experience) encapsulates the staged 60 FPS WebGL &amp; Rapier runtime, while app/portfolio serves statically compiled, zero-client-JS Case Study pages.</figcaption>
+<figcaption>Route-isolated dual-experience architecture: app/(experience) encapsulates the staged WebGL &amp; Rapier runtime with graceful fallback, while app/portfolio serves statically compiled, zero-client-JS Case Study pages.</figcaption>
 </figure>
 
-### Core Architectural Decisions
+### Key Architectural Trade-Offs
 
-- **Route-Group Bundle Isolation & Full-Document Bridge:** Moving `<Navbar />`, `<Toaster />`, and `Poppins` into `app/(experience)/layout.tsx` (and using `import type` for `CameraControls` in `store/statEngine.ts`) keeps `app/portfolio/layout.tsx` 100% Server Component–only. Cross-experience links between `/` and `/portfolio` intentionally use plain HTML `<a>` tags rather than Next.js `<Link>` so leaving the **3D Experience** triggers a clean document navigation that frees WebGL contexts and WASM memory, and visiting `/portfolio` never prefetches 3D chunks.
-- **Strict SSR Boundary & Staged Boot Curtain:** `app/(experience)/page.tsx` remains a Server Component while `HomeLoader.tsx` imports `HomeClient.tsx` via `next/dynamic(..., { ssr: false })`. A `LazyMotion` (`domAnimation`) splash curtain stages the heavy `<World />` mount by 2 seconds inside `<Suspense>` to avoid initial main-thread blocking.
-- **Domain-Segmented Zustand Stores:** Splitting state across `useStateEngine`, `useCharacterAction`, `useCarouselStore`, and `useAnimationStore` lets 2D overlays subscribe to narrow slices while `useFrame` controllers read `.getState()` imperatively with zero React re-renders.
-
----
-
-## Real-Time 3D Physics, In-World Billboards & Cross-Device Input
-
-### Custom Third-Person Kinematics, Chase Camera & 5-Clip Animation Engine
-
-- **Rapier Capsule Physics & Frame-Rate-Independent Damping:** The player avatar runs inside a dynamic `@react-three/rapier` `RigidBody` (`lockRotations`, `CapsuleCollider` `[0.5, 0.5]`) across `characterController.ts` and `characterAnimationController.ts`. Movement applies delta-scaled local-basis acceleration rotated by axis-angle Y quaternions (preventing gimbal lock), while the chase camera interpolates toward ideal world-space offsets using exponential smoothing (`t = 1.0 - Math.pow(0.001, delta)`).
-- **5-Clip Skeletal Animation State Machine:** `PlayerAvatar2.tsx` binds five separately authored animation `.glb` clips onto `avatarcompreed.glb`—cycling three expressive idle clips with 2-second crossfades on `home`, and blending `idle` ↔ `walking2` with 1-second crossfades during exploration.
-
-### In-World Live Project & GitHub Billboards (`srcDoc` Reverse Proxy)
-
-- **Bypassing Framing Blocks Safely:** Inside `billBox.glb`, two angled 3D screens project live deployed websites (`1660×1140`) beside their GitHub repositories (`850×1300`) via `@react-three/drei`'s `<Html transform center distanceFactor={0.2}>`. Six `next.config.mjs` `rewrites()` proxy GitHub repository HTML onto the same origin, and `GithubIframe.tsx` injects the response into `<iframe srcDoc={html} sandbox="allow-same-origin" loading="lazy" />`—omitting `allow-scripts` so GitHub's client JS cannot mutate browser history or crash embedded state.
-- **Physics-Triggered Telepad & Unified Touch Bus:** Stepping onto the cyan telepad fires Rapier `onCollisionEnter`, opening `RedirectOverlay` with external links; stepping off dismisses it. Mobile viewports (`lg:hidden`) mount a fixed `TouchInput.tsx` D-pad writing to the exact same `useCharacterAction` store as desktop `KeyboardControls`, paired with wider mobile camera framing (`distance 3` vs `2.1`, `touchAction: 'none'`).
+| Decision | Rejected Alternative | Trade-Off Accepted |
+| --- | --- | --- |
+| **Route-group layout isolation (`app/(experience)` vs. `app/portfolio`)** | Single shared root layout | Moving `<Navbar />`, `<Toaster />`, and `Poppins` out of `app/layout.tsx` (plus `import type` for `CameraControls` in `store/statEngine.ts`) keeps `app/portfolio` pure RSC; accepted duplicating shell chrome between experiences. |
+| **Full-document `<a href>` bridge between `/` and `/portfolio`** | Next.js `<Link>` client navigation | Sacrificed SPA transition speed at the boundary to guarantee WebGL context and Rapier WASM teardown and prevent `/portfolio` from prefetching 3D chunks. |
+| **Same-origin `rewrites()` + script-disabled `srcDoc`** | Static screenshots or third-party proxy | Preserved live, scrollable GitHub previews inside 3D screens without `X-Frame-Options` errors or history hijacking; accepted disabling GitHub JS widgets by omitting `allow-scripts`. |
+| **Conditional `output: process.env.VERCEL ? undefined : 'standalone'`** | Separate deploy branches or Docker-only | Bypassed Next.js 16.3's `next-server.js.nft.json` Vercel conflict while keeping the non-root (`uid 1001`) `node:24-alpine` Docker build; accepted an env-switched build config. |
 
 ---
 
-## 3D Asset Budget, Next.js 16 Modernization & Dual-Target Delivery
+## Real-Time 3D Physics, In-World Billboards & WebGL Resilience
 
-### 3.10 MB Total GLB Budget Across 8 Assets
+- **Rapier Kinematics & Zero-Re-Render Loop:** The avatar runs inside a dynamic `@react-three/rapier` `RigidBody` (`lockRotations`, `CapsuleCollider` `[0.5, 0.5]`). `characterController.ts` reads `useCharacterAction.getState()` imperatively inside `useFrame` (zero React re-renders across the 4 active stores: `useStateEngine`, `useCharacterAction`, `useCarouselStore`, `useAnimationStore`), rotates delta-scaled velocity with axis-angle Y quaternions to prevent gimbal lock, and smooths the chase camera exponentially (`t = 1.0 - Math.pow(0.001, delta)`). `PlayerAvatar2.tsx` binds five `.glb` clips onto `avatarcompreed.glb`—cycling three idle clips with 2-second crossfades on `home` and blending `idle` ↔ `walking2` with 1-second crossfades during exploration.
+- **Sandboxed `srcDoc` Billboards & Telepad:** Inside `billBox.glb`, two angled screens project live apps (`1660×1140`) beside GitHub repositories (`850×1300`) via `@react-three/drei`'s `<Html transform center distanceFactor={0.2}>`. Six `next.config.mjs` `rewrites()` proxy GitHub HTML onto the same origin, and `GithubIframe.tsx` renders it inside `<iframe srcDoc={html} referrerPolicy="no-referrer" sandbox="allow-same-origin" loading="lazy" />`. Stepping onto the cyan telepad fires Rapier `onCollisionEnter` to open `RedirectOverlay`.
+- **Touch Input & Shipped WebGL Resilience:** Mobile viewports (`lg:hidden`) mount `TouchInput.tsx` writing to `useCharacterAction`, paired with wider camera framing (`distance 3` vs `2.1`, `touchAction: 'none'`). `HomeLoader.tsx` loads `HomeClient.tsx` via `next/dynamic(..., { ssr: false })` behind a 2-second staged mount curtain (`/lebombo_placeholder.jpg`), while `World.tsx` checks `isWebGLAvailable()` upfront and wraps `<Canvas>` in `<WebGLErrorBoundary>`, falling back cleanly to `<WebGLFallback />`, `<SkipToPortfolioLink />`, and `<MobilePortfolioNudge />`.
+
+---
+
+## 3D Asset Budget, Static Portfolio Pipeline & Modernization
+
+### 3,169.5 KB Total GLB Budget Across 8 Assets
 
 | Asset | Role | Size |
 | --- | --- | --- |
@@ -189,19 +176,26 @@ A thin pure-RSC root layout (`app/layout.tsx`) shares only `metadataBase` (`http
 | `F_Standing_Idle_Variations_003.glb` + 2 expressive clips | Home studio idle animation variations (`#1`–`#3`) | 532.1 KB |
 | `idle.glb` + `walking2.glb` | Exploration standing idle & locomotion walk cycle | 234.6 KB |
 | `billBox.glb` | Project Space gallery, walls, dual screens & telepad | 67.6 KB |
-| **Total 3D GLB Payload** | **All 3D scenes, avatar & 5 skeletal animations** | **3,169.7 KB (~3.10 MB)** |
+| **Total 3D GLB Payload** | **All 3D scenes, avatar & 5 skeletal animations** | **3,169.5 KB (`3,245,576 bytes`, ~3.10 MB)** |
 
-Conditional scene mounting (`Map` and `BillboardCarasoul` mount only when active) and `<Preload all />` keep draw calls and active colliders minimal.
+Conditional scene mounting (`Map` and `BillboardCarasoul` mount only when active) and `<Preload all />` keep active draw calls and physics colliders bounded.
 
-### Framework Modernization, Static Portfolio Pipeline & Dual Deployment
+### Next.js 16 Modernization & Build-Time Validated Static Portfolio
 
-- **React 19 Regression Harness & Dual-Target Build:** During the migration to **Next.js 16.3.4 / React 19.2.4 / R3F 9.7 / Rapier 2.2 / Node 24**, a deterministic headless Playwright harness (`scripts/repro-react-current-owner.mjs`) verified elimination of React 19 `ReactCurrentOwner` reconciler crashes past the 2-second staged mount. Conditional `output: process.env.VERCEL ? undefined : 'standalone'` resolved Next.js 16.3's `nft.json` Vercel adapter conflict while preserving the non-root (`uid 1001`) multi-stage `node:24-alpine` Docker image.
-- **Build-Time Validated Static Portfolio:** All **Project** and **Case Study** Markdown files validate against a discriminated-union Zod schema (`open-source` vs `anonymized`), curated **Skill Pillar** taxonomy, mandatory 5-section H2 spine, explicit inline SVG dimensions, and a SHA-256 prebuild anonymization verifier (`scripts/verify-anonymization.mjs`).
+- **React 19 Regression Harness & Dual-Target Build:** Upgrading to **Next.js 16.3.4 / React 19.2.4 / R3F 9.7 / Drei 10.7 / Rapier 2.2 / Three.js 0.170 / Node 24 / pnpm 12** surfaced `ReactCurrentOwner` reconciler crashes; a headless Playwright script (`scripts/repro-react-current-owner.mjs`) waits past the 2-second mount curtain and fails non-zero on runtime errors. Packaging targets both Vercel serverless and a non-root (`uid 1001`) multi-stage `node:24-alpine` Docker image.
+- **Zero-JS Static Portfolio & Anonymization Gate:** Every **Project** and **Case Study** Markdown file validates at build time against a discriminated-union Zod schema (`open-source` vs `anonymized`), curated **Skill Pillar** taxonomy, mandatory 5-section H2 spine, and explicit inline `<svg>` `width`/`height` attributes (paired with `Space Grotesk` + `Inter` font-fallback metrics to prevent layout shift). Dynamic `opengraph-image.tsx` routes serve social cards for `/portfolio` and `/portfolio/[slug]`, while `scripts/verify-anonymization.mjs` runs in `prebuild` against committed SHA-256 n-gram hashes with zero plaintext forbidden terms in git.
 
 ---
 
 ## Outcomes & Engineering Impact
 
-- **60 FPS Real-Time 3D Paired with Zero-JS Static Case Studies:** Visitors can explore the playable ~3.10 MB WebGL and WASM **3D Experience** at `/` or read statically pre-rendered engineering **Case Study** pages at `/portfolio` with zero 3D client-bundle leakage and zero Cumulative Layout Shift.
-- **Live In-World Project & Repository Previews:** Same-origin server rewrites combined with script-isolated `srcDoc` projection and Rapier telepad collisions turned static 3D gallery walls into interactive dual-screen project showcases.
-- **Automated Quality & Portable Delivery:** Headless Playwright React 19 runtime checks, Node build-time schema/redaction tests, and dual Vercel + Alpine Docker standalone packaging ensure repeatable builds across serverless and container runtimes.
+- **Isolated Dual-Experience Architecture:** Visitors can explore the playable ~3.10 MB WebGL and WASM **3D Experience** at `/`—engineered for smooth real-time interaction via imperative `useFrame` reads and protected by WebGL fallback boundaries—or read statically compiled **Case Study** pages at `/portfolio` with zero 3D bundle leakage and explicit inline SVG dimensions to prevent layout shift.
+- **Live In-World Project Previews:** Same-origin server rewrites, script-isolated `srcDoc` projection, and Rapier telepad collisions turned 3D gallery surfaces into interactive dual-screen **Project** showcases.
+- **Automated Content & Runtime Gates:** Headless Playwright React 19 boot checks, build-time Zod/taxonomy/redaction gates, and dual Vercel + Alpine Docker standalone packaging keep both experiences deployable from one repository.
+
+### Trade-Offs, Limitations & What I'd Do Differently
+
+- **`<StrictMode>` Disabled & Per-Frame Allocations:** `<StrictMode>` is disabled in `3dComponents/World.tsx` because `characterController.ts` stores mutable vectors (`velocity`, `currentPosition`, `currentLookAt`) at module scope; the loop also allocates `new Vector3()`/`new Quaternion()` and calls `state.camera.updateProjectionMatrix()` every frame. Moving controller state into `useRef`-scoped scratch objects would re-enable `<StrictMode>` and remove per-frame GC pressure.
+- **`/api/contactForm` Hardening:** `app/api/contactForm/route.ts` interpolates inputs directly into HTML without entity escaping, leaves a placeholder `text: "test string"`, returns HTTP `400` on SMTP errors instead of `500`/`502`, and lacks rate limiting or honeypot/Turnstile protection.
+- **Uncompressed Asset & Dead Store Files:** `skillCity.glb` (`1,892.2 KB`, ~60% of the 3D payload) lacks Draco/KTX2 compression, and two unused legacy files (`store/cameraStore.ts`, `store/pageStore.ts`) remain in `store/`.
+- **Narrow E2E & Telemetry Scope:** Playwright currently tests only the React 19 boot regression—not 3D zone transitions, carousel navigation, or contact API validation—and no automated FPS or Lighthouse telemetry is wired into CI yet.
