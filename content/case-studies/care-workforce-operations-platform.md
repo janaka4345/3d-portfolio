@@ -33,12 +33,12 @@ skills:
   - "RBAC & Security"
   - "Clean Architecture"
 highlights:
-  - label: "API Surface"
-    value: "429 Endpoints · 9 Schemas"
-  - label: "Frontend Scale"
-    value: "1,034 TS/TSX Files"
-  - label: "Reliability"
-    value: "Transactional Outbox + CQRS"
+  - label: "Concurrency & Delivery"
+    value: "Transactional Outbox + optimistic locks"
+  - label: "Multi-Tenant Core"
+    value: "429 endpoints · 9 schemas · contextvars"
+  - label: "Query & Live Dispatch"
+    value: "Logical CQRS · raiseload · Redis WS"
 visibility: "anonymized"
 ---
 

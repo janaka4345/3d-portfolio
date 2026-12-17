@@ -37,12 +37,12 @@ skills:
   - "RBAC & Security"
   - "Observability"
 highlights:
-  - label: "Platform Scale"
-    value: "4 Apps · ~587 Endpoints"
-  - label: "Delivery"
-    value: "34+ Sprints · 119 Migrations"
-  - label: "Integrations"
-    value: "Stripe · Multi-SMS · Vertex AI"
+  - label: "Multi-Portal Scale"
+    value: "4 apps · ~587 endpoints · 119 migrations"
+  - label: "AI Evaluation Stack"
+    value: "Vertex AI + OpenAI pipelines · metered"
+  - label: "Tenant & Billing Core"
+    value: "ORM-level tenancy · Stripe + multi-SMS"
 visibility: "anonymized"
 ---
 

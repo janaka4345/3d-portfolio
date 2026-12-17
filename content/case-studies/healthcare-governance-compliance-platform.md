@@ -40,12 +40,12 @@ skills:
   - "RBAC & Security"
   - "Clean Architecture"
 highlights:
-  - label: "Architecture"
-    value: "4 Coordinated Apps"
-  - label: "API Surface"
-    value: "~167 Endpoints"
-  - label: "AI Guardrails"
-    value: "Fail-Closed + Bounded RAG"
+  - label: "Guarded Compliance AI"
+    value: "Fail-closed Validator + 5-tool LangGraph"
+  - label: "Tenant-Safe Retrieval"
+    value: "Permission-filtered RAG + spaCy PII mask"
+  - label: "Distributed Topology"
+    value: "4 services · ~167 GRC endpoints · Celery"
 visibility: "anonymized"
 ---
 

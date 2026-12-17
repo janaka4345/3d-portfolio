@@ -44,12 +44,12 @@ skills:
   - "RBAC & Security"
   - "Observability"
 highlights:
-  - label: "Modularity"
-    value: "13 Schema-Isolated Modules"
-  - label: "Contract Safety"
-    value: "OpenAPI → TS + Schemathesis"
-  - label: "Quality Gates"
-    value: "Vitest · Playwright · pytest"
+  - label: "Boundary Governance"
+    value: "13 DB schemas · CI import-linter gates"
+  - label: "Zero-Drift Contracts"
+    value: "OpenAPI 3.1 → TS codegen + Schemathesis"
+  - label: "AI Talent Pipeline"
+    value: "PII-redacted LangGraph + pgvector HNSW"
 visibility: "anonymized"
 ---
 
@@ -99,67 +99,44 @@ The frontend follows a **"thin routes, fat features"** React 19 architecture ser
     </marker>
   </defs>
   <rect x="0" y="0" width="820" height="434" rx="12" fill="#0F172A" />
-
-  <!-- Runtime Section Label -->
   <text x="24" y="22" fill="#94A3B8" font-size="9" font-weight="700">RUNTIME REQUEST &amp; DATA PATH (AWS ECS FARGATE)</text>
-
-  <!-- Top Row: 3 React Surfaces -->
   <rect x="24" y="32" width="244" height="58" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1.5" />
   <text x="146" y="54" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">Recruiter / Admin Surface</text>
   <text x="146" y="72" text-anchor="middle" fill="#94A3B8" font-size="9">Virtualized Boards · WS Invalidation</text>
-
   <rect x="288" y="32" width="244" height="58" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1.5" />
   <text x="410" y="54" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">Super-Admin Console</text>
   <text x="410" y="72" text-anchor="middle" fill="#94A3B8" font-size="9">Tenant Provisioning · RBAC Policies</text>
-
   <rect x="552" y="32" width="244" height="58" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1.5" />
   <text x="674" y="54" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">Public Candidate Portal</text>
   <text x="674" y="72" text-anchor="middle" fill="#94A3B8" font-size="9">Registration Packs · Direct-to-S3</text>
-
-  <!-- Runtime Edge Band -->
   <line x1="146" y1="90" x2="146" y2="114" stroke="#38BDF8" stroke-width="1.5" marker-end="url(#ats-arrow-sky)" />
   <line x1="410" y1="90" x2="410" y2="114" stroke="#38BDF8" stroke-width="1.5" marker-end="url(#ats-arrow-sky)" />
   <line x1="674" y1="90" x2="674" y2="114" stroke="#38BDF8" stroke-width="1.5" marker-end="url(#ats-arrow-sky)" />
-
   <rect x="24" y="120" width="772" height="38" rx="8" fill="#0C4A6E" stroke="#38BDF8" stroke-width="1.5" />
   <text x="410" y="143" text-anchor="middle" fill="#E0F2FE" font-size="10.5" font-weight="700">AWS ALB · Typed OpenAPI Client · In-Memory JWT + Rotating HttpOnly Cookies · RFC 7807 ProblemDetails</text>
-
   <line x1="410" y1="158" x2="410" y2="180" stroke="#64748B" stroke-width="1.5" marker-end="url(#ats-arrow-1)" />
-
-  <!-- Modular Monolith Box -->
   <rect x="24" y="186" width="772" height="76" rx="10" fill="#111827" stroke="#38BDF8" stroke-width="1.4" stroke-dasharray="5 3" />
   <text x="40" y="206" fill="#38BDF8" font-size="11" font-weight="700">Python 3.12 FastAPI — 13-Module Monolith (public_api Facades · Direct Depends() Handlers)</text>
-
   <rect x="38" y="216" width="174" height="34" rx="6" fill="#1E293B" stroke="#334155" />
   <text x="125" y="237" text-anchor="middle" fill="#F1F5F9" font-size="10" font-weight="600">domain · infrastructure</text>
-
   <rect x="224" y="216" width="174" height="34" rx="6" fill="#1E293B" stroke="#334155" />
   <text x="311" y="237" text-anchor="middle" fill="#F1F5F9" font-size="10" font-weight="600">features (Depends())</text>
-
   <rect x="410" y="216" width="184" height="34" rx="6" fill="#0C4A6E" stroke="#38BDF8" />
   <text x="502" y="237" text-anchor="middle" fill="#BAE6FD" font-size="10" font-weight="600">ai_orchestration Module</text>
-
   <rect x="606" y="216" width="176" height="34" rx="6" fill="#1E293B" stroke="#F59E0B" />
   <text x="694" y="237" text-anchor="middle" fill="#FEF3C7" font-size="10" font-weight="600">tenacity · pybreaker · OTel</text>
-
-  <!-- Data & Infrastructure Layer -->
   <line x1="160" y1="262" x2="160" y2="284" stroke="#64748B" stroke-width="1.5" marker-end="url(#ats-arrow-1)" />
   <line x1="420" y1="262" x2="420" y2="284" stroke="#64748B" stroke-width="1.5" marker-end="url(#ats-arrow-1)" />
   <line x1="670" y1="262" x2="670" y2="284" stroke="#64748B" stroke-width="1.5" marker-end="url(#ats-arrow-1)" />
-
   <rect x="24" y="290" width="272" height="44" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="1.4" />
   <text x="160" y="310" text-anchor="middle" fill="#F1F5F9" font-size="10" font-weight="600">13 PostgreSQL + pgvector Schemas</text>
   <text x="160" y="325" text-anchor="middle" fill="#94A3B8" font-size="8.5">Per-Module DeclarativeBase &amp; Alembic</text>
-
   <rect x="314" y="290" width="212" height="44" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1.4" />
   <text x="420" y="310" text-anchor="middle" fill="#F1F5F9" font-size="10" font-weight="600">Redis + Celery + DLQ</text>
   <text x="420" y="325" text-anchor="middle" fill="#94A3B8" font-size="8.5">Idempotency · max_retries=5 · Flower</text>
-
   <rect x="544" y="290" width="252" height="44" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1.4" />
   <text x="670" y="310" text-anchor="middle" fill="#F1F5F9" font-size="10" font-weight="600">S3 Vault &amp; Partner APIs</text>
   <text x="670" y="325" text-anchor="middle" fill="#94A3B8" font-size="8.5">Presigned Uploads · Payroll &amp; Assessments</text>
-
-  <!-- Build-Time CI Governance (Separated from Runtime) -->
   <line x1="24" y1="352" x2="796" y2="352" stroke="#334155" stroke-width="1" stroke-dasharray="4 4" />
   <rect x="24" y="364" width="772" height="54" rx="8" fill="#064E3B" stroke="#10B981" stroke-width="1.4" stroke-dasharray="6 3" />
   <text x="410" y="384" text-anchor="middle" fill="#ECFDF5" font-size="10.5" font-weight="700">BUILD-TIME CI GOVERNANCE (NON-RUNTIME PR GATES)</text>
