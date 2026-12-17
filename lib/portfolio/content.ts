@@ -53,7 +53,10 @@ async function loadAllCaseStudiesUncached(
 export function getAllCaseStudies(
     contentDir: string = DEFAULT_CONTENT_DIR
 ): Promise<CompiledCaseStudy[]> {
-    if (contentDir !== DEFAULT_CONTENT_DIR) {
+    if (
+        contentDir !== DEFAULT_CONTENT_DIR ||
+        process.env.NODE_ENV !== "production"
+    ) {
         return loadAllCaseStudiesUncached(contentDir)
     }
 

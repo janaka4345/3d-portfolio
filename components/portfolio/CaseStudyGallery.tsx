@@ -20,8 +20,6 @@ export function CaseStudyGallery({
         return null
     }
 
-    const totalSlides = hasScreenshots ? screenshots.length : diagrams.length
-
     return (
         <section
             aria-label="Architecture and visual gallery"
@@ -31,9 +29,6 @@ export function CaseStudyGallery({
                 <h2 className="portfolio-heading text-sm font-semibold uppercase tracking-wider text-slate-400">
                     {hasScreenshots ? "Product & UI Gallery" : "Architecture Blueprints"}
                 </h2>
-                <span className="text-xs text-slate-400">
-                    {totalSlides} {totalSlides === 1 ? "slide" : "slides"} · Scroll horizontally
-                </span>
             </div>
 
             <div className="portfolio-gallery">
