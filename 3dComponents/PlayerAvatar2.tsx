@@ -93,26 +93,26 @@ function useLoadGLTFModels() {
     // Character model
     const playerAvatar = useGLTF("./avatarcompreed.glb")
 
-    // Character animations: index 0 is the waving hand animation played first on load
-    const glbWave = useGLTF("./M_Standing_Expressions_013.glb")
-    const glbIdleVariation = useGLTF("./F_Standing_Idle_Variations_003.glb")
+    // Character animations: index 0 (M_Standing_Expressions_001) is played first on load
     const glbExpression = useGLTF("./M_Standing_Expressions_001.glb")
+    const glbIdleVariation = useGLTF("./F_Standing_Idle_Variations_003.glb")
+    const glbWave = useGLTF("./M_Standing_Expressions_013.glb")
     const glbIdle = useGLTF("./idle.glb")
     const glbWalk = useGLTF("./walking2.glb")
 
     // Memoize the clip array so useAnimations does not tear down and stop active actions on re-render
     const animationArray = useMemo<AnimationClip[]>(
         () => [
-            glbWave.animations[0],
-            glbIdleVariation.animations[0],
             glbExpression.animations[0],
+            glbIdleVariation.animations[0],
+            glbWave.animations[0],
             glbIdle.animations[0],
             glbWalk.animations[0],
         ],
         [
-            glbWave.animations,
-            glbIdleVariation.animations,
             glbExpression.animations,
+            glbIdleVariation.animations,
+            glbWave.animations,
             glbIdle.animations,
             glbWalk.animations,
         ]
